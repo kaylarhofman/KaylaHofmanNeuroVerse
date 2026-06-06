@@ -28,7 +28,7 @@ function NavBar() {
         </div>
 
         <nav className="hidden md:flex items-center gap-6">
-          <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">About</a>
+          <a href="#about" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">About</a>
           <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">How It Works</a>
           <a href="#assessments" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Assessments</a>
           <a href="#our-story" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Our Story</a>
@@ -51,7 +51,7 @@ function NavBar() {
 
       {menuOpen && (
         <div className="md:hidden bg-white border-t border-teal/10 px-6 py-4 flex flex-col gap-4">
-          <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>About</a>
+          <a href="#about" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>About</a>
           <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>How It Works</a>
           <a href="#assessments" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Assessments</a>
           <a href="#our-story" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Our Story</a>
@@ -74,7 +74,7 @@ function NavBar() {
 
 function HeroSection() {
   return (
-    <section className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-white via-teal/5 to-pink/10 pt-20">
+    <section id="about" className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-white via-teal/5 to-pink/10 pt-20">
       <div className="absolute top-20 right-10 w-72 h-72 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-20 left-10 w-80 h-80 bg-pink/15 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-teal/5 rounded-full blur-3xl pointer-events-none" />
