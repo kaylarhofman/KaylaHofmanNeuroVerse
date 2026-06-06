@@ -168,7 +168,7 @@ export default function AssessmentMobility() {
 
             <RadioGroup
               label="How far can you walk before needing to stop and rest?"
-              options={["Under 100 m", "100–500 m", "500 m–1 km", "1–5 km", "More than 5 km"]}
+              options={["Under 100 yards", "100–500 yards", "500 yards–½ mile", "½–3 miles", "More than 3 miles"]}
               value={activity.walkingDistance}
               onChange={setField("walkingDistance")}
             />
