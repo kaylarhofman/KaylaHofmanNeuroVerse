@@ -63,8 +63,8 @@
   --font-mono: var(--app-font-mono);
   --font-playfair: var(--app-font-playfair);
 
-  --color-pink: hsl(var(--pink));
-  --color-teal: hsl(var(--primary));
+  --color-pink: #E8A0B4;
+  --color-teal: #4DB8AF;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

@@ -3,7 +3,7 @@ import { useState } from "react";
 import {
   Brain, Mic, Footprints, MousePointerClick, Dna,
   FileText, Share2, TrendingUp, Shield, Zap, Menu, X,
-  Play, ChevronRight, CheckCircle2, Activity
+  Play, ChevronRight, CheckCircle2, Activity, UserPlus, LayoutDashboard
 } from "lucide-react";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -15,10 +15,10 @@ function NavBar() {
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-teal/10 shadow-sm">
       <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <img src={`${basePath}/logo.svg`} alt="NeuroVerse Logo" className="h-10 w-10 object-contain" />
+          <img src={`${basePath}/logo.svg`} alt="NeuroVerse Logo" className="h-14 w-14 object-contain" />
           <div>
             <span className="font-bold text-lg text-gray-900">NeuroVerse</span>
-            <div className="text-[9px] tracking-widest text-teal uppercase font-medium -mt-0.5">Brain Health</div>
+            <div className="text-[9px] tracking-widest text-teal uppercase font-medium -mt-0.5">Cognitive Health Assessment</div>
           </div>
         </div>
 
@@ -28,7 +28,7 @@ function NavBar() {
           <a href="#about" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">About</a>
           <Link href="/sign-in" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Sign In</Link>
           <Link href="/sign-up" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-teal/90 transition-all shadow-sm">
-            Get Started
+            Begin Assessment
           </Link>
         </nav>
 
@@ -43,7 +43,7 @@ function NavBar() {
           <a href="#features" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Features</a>
           <a href="#about" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>About</a>
           <Link href="/sign-in" className="text-sm text-gray-600 hover:text-teal font-medium">Sign In</Link>
-          <Link href="/sign-up" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold w-fit">Get Started</Link>
+          <Link href="/sign-up" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold w-fit">Begin Assessment</Link>
         </div>
       )}
     </header>
@@ -80,7 +80,7 @@ function HeroSection() {
               Begin Your Assessment <ChevronRight className="w-4 h-4" />
             </Link>
             <a href="#how-it-works" className="flex items-center justify-center gap-2 border-2 border-teal/30 text-teal px-8 py-4 rounded-full font-semibold text-base hover:bg-teal/5 transition-all">
-              How It Works
+              Learn More
             </a>
           </div>
 
@@ -126,7 +126,7 @@ function HeroSection() {
                   ))}
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <img src={`${basePath}/logo.svg`} className="w-16 h-16 object-contain mb-2 opacity-80" alt="" />
+                  <img src={`${basePath}/logo.svg`} className="w-24 h-24 object-contain mb-3 opacity-80" alt="" />
                   <p className="text-white/80 text-sm font-medium tracking-wide">NeuroVerse Introduction</p>
                 </div>
                 <Link href="/sign-up" className="relative z-10 w-16 h-16 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-xl transition-all hover:scale-110 group">
@@ -161,10 +161,26 @@ function HeroSection() {
 }
 
 const steps = [
-  { num: "01", title: "Create Your Account", desc: "Sign up securely in seconds. Your data is encrypted and private — only you can access it.", icon: Shield },
-  { num: "02", title: "Complete 5 Evaluations", desc: "Work through voice, mobility, reaction time, memory recall, and genetic risk factor modules at your own pace.", icon: Brain },
-  { num: "03", title: "Receive Your Report", desc: "Get an AI-analyzed comprehensive report with personalized risk scores, charts, and actionable recommendations.", icon: FileText },
-  { num: "04", title: "Share With Your Physician", desc: "Export as PDF or CSV, or share a secure link directly with your healthcare provider.", icon: Share2 },
+  {
+    num: "01", color: "teal" as const, icon: UserPlus,
+    title: "Create Your Account",
+    desc: "Sign up and build your profile, including any known genetic or family risk factors for neurological disorders.",
+  },
+  {
+    num: "02", color: "pink" as const, icon: LayoutDashboard,
+    title: "View Your Dashboard",
+    desc: "Access your personalized dashboard showing all past and current assessments, progress, and health trends over time.",
+  },
+  {
+    num: "03", color: "teal" as const, icon: Brain,
+    title: "Complete 5 Evaluations",
+    desc: "Work through five interactive neurological assessments at your own pace — analyzed in real-time by our AI engine.",
+  },
+  {
+    num: "04", color: "pink" as const, icon: Share2,
+    title: "Export & Share Results",
+    desc: "Receive a detailed neurological health report. Export securely as PDF or CSV and share directly with your physician.",
+  },
 ];
 
 function HowItWorksSection() {
@@ -184,18 +200,27 @@ function HowItWorksSection() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {steps.map(({ num, title, desc, icon: Icon }) => (
-            <div key={num} className="relative group">
-              <div className="bg-gradient-to-br from-teal/5 to-pink/5 rounded-2xl p-6 h-full border border-teal/10 hover:border-teal/30 hover:shadow-lg transition-all">
-                <div className="text-5xl font-bold text-teal/15 font-playfair mb-4 leading-none">{num}</div>
-                <div className="w-10 h-10 bg-teal/10 text-teal rounded-xl flex items-center justify-center mb-4">
-                  <Icon className="w-5 h-5" />
+          {steps.map(({ num, title, desc, icon: Icon, color }) => {
+            const isTeal = color === "teal";
+            return (
+              <div key={num} className="relative group">
+                <div className={`rounded-2xl p-6 h-full border transition-all hover:shadow-lg ${
+                  isTeal
+                    ? "bg-gradient-to-br from-teal/5 to-teal/10 border-teal/15 hover:border-teal/30"
+                    : "bg-gradient-to-br from-pink/5 to-pink/10 border-pink/15 hover:border-pink/30"
+                }`}>
+                  <div className={`text-5xl font-bold font-playfair mb-4 leading-none ${isTeal ? "text-teal/20" : "text-pink/20"}`}>{num}</div>
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${
+                    isTeal ? "bg-teal/10 group-hover:bg-teal/20 text-teal" : "bg-pink/10 group-hover:bg-pink/20 text-pink"
+                  }`}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className={`font-semibold text-lg mb-2 ${isTeal ? "text-teal" : "text-pink"}`}>{title}</h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">{desc}</p>
                 </div>
-                <h3 className="font-semibold text-gray-900 text-lg mb-2">{title}</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">{desc}</p>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
@@ -203,20 +228,40 @@ function HowItWorksSection() {
 }
 
 const assessmentModules = [
-  { icon: Mic, title: "Voice & Speech", desc: "Read a passage aloud. AI analyzes clarity and tone to detect early vocal biomarkers associated with neurological change." },
-  { icon: Footprints, title: "Mobility & Gait", desc: "Self-report your balance and coordination. Subtle gait changes are among the earliest markers of neurological conditions." },
-  { icon: MousePointerClick, title: "Reaction Time", desc: "A precision reflex test measuring your average response latency across three timed rounds." },
-  { icon: Brain, title: "Memory Recall", desc: "Short-term sequence memory evaluation. Tests your ability to recall alphanumeric patterns of increasing complexity." },
-  { icon: Dna, title: "Genetic Risk Factors", desc: "Family history questionnaire covering ALS, Parkinson's, Alzheimer's, MS, and known genetic markers." },
+  {
+    icon: Mic, tag: "Test 1", color: "teal" as const,
+    title: "Voice & Speech Analysis",
+    desc: "Read a short passage aloud while our AI analyzes vocal clarity, tone, and cadence for early markers of neurological change. Review and re-record as needed.",
+  },
+  {
+    icon: Footprints, tag: "Test 2", color: "pink" as const,
+    title: "Mobility & Gait Assessment",
+    desc: "Provide movement data to evaluate your ability to move comfortably. AI analysis identifies subtle patterns that may indicate early motor changes.",
+  },
+  {
+    icon: MousePointerClick, tag: "Test 3", color: "teal" as const,
+    title: "Reaction Time Testing",
+    desc: "Participate in three reaction time challenges that measure cognitive processing speed and neural response — key indicators of neurological health.",
+  },
+  {
+    icon: Brain, tag: "Test 4", color: "pink" as const,
+    title: "Memory Recall Exam",
+    desc: "A structured memory evaluation that tests short-term recall and cognitive retention, providing insight into potential early-stage cognitive decline.",
+  },
+  {
+    icon: Dna, tag: "Test 5", color: "teal" as const,
+    title: "Genetic Risk Factors",
+    desc: "Report known genetic predispositions and family history of neurological disorders to contextualize your results within a personalized risk profile.",
+  },
 ];
 
 const platformFeatures = [
-  { icon: TrendingUp, title: "Predictive Analytics", desc: "Track your scores over time and detect subtle trends before symptoms appear.", color: "teal" },
-  { icon: Zap, title: "AI-Driven Recommendations", desc: "Personalized guidance based on your unique neurological profile and risk factors.", color: "pink" },
-  { icon: FileText, title: "PDF & CSV Export", desc: "Download your complete report in any format — ready to bring to your next appointment.", color: "teal" },
-  { icon: Share2, title: "Direct Physician Sharing", desc: "Share a secure report link or export directly to your healthcare provider.", color: "pink" },
-  { icon: Shield, title: "Private & Secure", desc: "Your health data is encrypted at rest and in transit. Never sold or shared with third parties.", color: "teal" },
-  { icon: Activity, title: "Early Detection Focus", desc: "Designed for individuals with genetic risk, giving you proactive insight into neurological health.", color: "pink" },
+  { icon: FileText,   color: "teal" as const, title: "Comprehensive Report",     desc: "A detailed summary of your overall neurological health and risk level, combining all five assessment results." },
+  { icon: TrendingUp, color: "pink" as const, title: "PDF & CSV Export",         desc: "Export your results securely in professional formats ready to present to healthcare providers." },
+  { icon: Share2,     color: "teal" as const, title: "Direct Physician Sharing", desc: "Share your report directly with your doctor — no clinic visit required for initial consultation." },
+  { icon: Shield,     color: "pink" as const, title: "Secure & Private",         desc: "Your health data is handled with the highest standards of security and medical privacy." },
+  { icon: Zap,        color: "teal" as const, title: "AI-Driven Recommendations",desc: "Personalized guidance based on your unique neurological profile and risk factors." },
+  { icon: Activity,   color: "pink" as const, title: "Early Detection Focus",    desc: "Designed for individuals with genetic risk, giving you proactive insight into neurological health." },
 ];
 
 function FeaturesSection() {
@@ -236,15 +281,29 @@ function FeaturesSection() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-20">
-          {assessmentModules.map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md hover:border-teal/20 transition-all group">
-              <div className="w-12 h-12 bg-teal/10 text-teal flex items-center justify-center rounded-xl mb-5 group-hover:bg-teal group-hover:text-white transition-all">
-                <Icon className="w-5 h-5" />
+          {assessmentModules.map(({ icon: Icon, title, desc, color, tag }) => {
+            const isTeal = color === "teal";
+            return (
+              <div key={title} className={`bg-white rounded-2xl p-6 border shadow-sm hover:shadow-md transition-all group ${
+                isTeal ? "border-teal/15 hover:border-teal/30" : "border-pink/15 hover:border-pink/30"
+              }`}>
+                <div className="flex items-start justify-between mb-5">
+                  <div className={`w-12 h-12 flex items-center justify-center rounded-xl transition-all ${
+                    isTeal
+                      ? "bg-teal/10 group-hover:bg-teal/20 text-teal"
+                      : "bg-pink/10 group-hover:bg-pink/20 text-pink"
+                  }`}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                    isTeal ? "bg-teal/10 text-teal" : "bg-pink/10 text-pink"
+                  }`}>{tag}</span>
+                </div>
+                <h3 className="font-semibold text-gray-900 text-lg mb-2">{title}</h3>
+                <p className="text-gray-600 text-sm leading-relaxed">{desc}</p>
               </div>
-              <h3 className="font-semibold text-gray-900 text-lg mb-2">{title}</h3>
-              <p className="text-gray-600 text-sm leading-relaxed">{desc}</p>
-            </div>
-          ))}
+            );
+          })}
           <div className="bg-gradient-to-br from-teal to-teal/70 rounded-2xl p-6 text-white flex flex-col justify-between">
             <div>
               <div className="w-12 h-12 bg-white/20 flex items-center justify-center rounded-xl mb-5">
@@ -266,16 +325,23 @@ function FeaturesSection() {
           <h2 className="font-playfair text-4xl font-bold text-gray-900 mb-4">Platform Features</h2>
           <p className="text-gray-600 text-lg max-w-xl mx-auto">Everything you need to take control of your neurological health journey.</p>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {platformFeatures.map(({ icon: Icon, title, desc, color }) => (
-            <div key={title} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-all">
-              <div className={`w-10 h-10 flex items-center justify-center rounded-xl mb-4 ${color === "teal" ? "bg-teal/10 text-teal" : "bg-pink/10 text-pink"}`}>
-                <Icon className="w-5 h-5" />
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {platformFeatures.slice(0, 4).map(({ icon: Icon, title, desc, color }) => {
+            const isTeal = color === "teal";
+            return (
+              <div key={title} className={`bg-white rounded-2xl p-6 border shadow-sm hover:shadow-md transition-all ${
+                isTeal ? "border-teal/10" : "border-pink/10"
+              }`}>
+                <div className={`w-10 h-10 flex items-center justify-center rounded-xl mb-4 ${
+                  isTeal ? "bg-teal/10 text-teal" : "bg-pink/10 text-pink"
+                }`}>
+                  <Icon className="w-5 h-5" />
+                </div>
+                <h3 className={`font-semibold mb-2 ${isTeal ? "text-teal" : "text-pink"}`}>{title}</h3>
+                <p className="text-gray-600 text-sm leading-relaxed">{desc}</p>
               </div>
-              <h3 className="font-semibold text-gray-900 mb-2">{title}</h3>
-              <p className="text-gray-600 text-sm leading-relaxed">{desc}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
@@ -382,7 +448,7 @@ export default function LandingPage() {
           <p className="text-sm">© {new Date().getFullYear()} NeuroVerse. All rights reserved.</p>
           <div className="flex gap-6 text-sm">
             <Link href="/sign-in" className="hover:text-white transition-colors">Sign In</Link>
-            <Link href="/sign-up" className="hover:text-white transition-colors">Get Started</Link>
+            <Link href="/sign-up" className="hover:text-white transition-colors">Begin Assessment</Link>
           </div>
         </div>
       </footer>
