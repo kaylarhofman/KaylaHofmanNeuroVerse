@@ -30,7 +30,7 @@ function NavBar() {
         <nav className="hidden md:flex items-center gap-6">
           <a href="#about" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">About</a>
           <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">How It Works</a>
-          <Link href="/assessment" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Assessments</Link>
+          <a href="#assessments" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Assessments</a>
           <a href="#about" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Our Story</a>
           <a href="#features" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Vision</a>
           {isSignedIn ? (
@@ -53,7 +53,7 @@ function NavBar() {
         <div className="md:hidden bg-white border-t border-teal/10 px-6 py-4 flex flex-col gap-4">
           <a href="#about" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>About</a>
           <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>How It Works</a>
-          <Link href="/assessment" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Assessments</Link>
+          <a href="#assessments" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Assessments</a>
           <a href="#about" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Our Story</a>
           <a href="#features" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Vision</a>
           {isSignedIn ? (
@@ -273,7 +273,7 @@ const platformFeatures = [
 
 function FeaturesSection() {
   return (
-    <section id="features" className="py-24 bg-gradient-to-b from-white to-slate-50">
+    <section id="assessments" className="py-24 bg-gradient-to-b from-white to-slate-50">
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 bg-teal/10 text-teal px-4 py-1.5 rounded-full text-sm font-medium mb-4">
