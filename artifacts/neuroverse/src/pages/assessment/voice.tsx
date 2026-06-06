@@ -286,7 +286,7 @@ export default function AssessmentVoice() {
             <CardTitle>Analysis Results</CardTitle>
             <CardDescription>
               {recordState === "done"
-                ? "Scores auto-populated from your recording. You can fine-tune them before saving."
+                ? "Scores auto-populated from your recording."
                 : "Scores will appear here after you record yourself."}
             </CardDescription>
           </CardHeader>
