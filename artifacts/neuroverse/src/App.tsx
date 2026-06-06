@@ -20,7 +20,18 @@ import NotFound from "./pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failureCount, error) => {
+        const status = (error as { status?: number })?.status;
+        if (status === 401) return failureCount < 3;
+        return failureCount < 1;
+      },
+      retryDelay: (attempt) => Math.min(600 * 2 ** attempt, 8000),
+    },
+  },
+});
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -111,11 +122,15 @@ function ClerkQueryClientCacheInvalidator() {
   useEffect(() => {
     const unsubscribe = addListener(({ user }) => {
       const userId = user?.id ?? null;
-      if (
-        prevUserIdRef.current !== undefined &&
-        prevUserIdRef.current !== userId
-      ) {
-        queryClient.clear();
+      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
+        if (userId === null) {
+          // Signed out — wipe everything so no data leaks to next user
+          queryClient.clear();
+        } else {
+          // Signed in — invalidate so queries refetch with the new token,
+          // but keep stale data visible while loading
+          queryClient.invalidateQueries();
+        }
       }
       prevUserIdRef.current = userId;
     });
