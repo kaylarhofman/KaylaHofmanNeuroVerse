@@ -184,6 +184,10 @@ function ClerkProviderWithRoutes() {
             <Route path="/profile">
               <ProtectedRoute component={ProfilePage} />
             </Route>
+            <Route path="/assessment">
+              <Show when="signed-in"><Redirect to="/dashboard" /></Show>
+              <Show when="signed-out"><Redirect to="/sign-up" /></Show>
+            </Route>
             <Route path="/assessment/:id">
               <ProtectedRoute component={AssessmentOverview} />
             </Route>
