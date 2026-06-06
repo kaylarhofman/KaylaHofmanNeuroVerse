@@ -3,7 +3,8 @@ import { useState } from "react";
 import {
   Brain, Mic, Footprints, MousePointerClick, Dna,
   FileText, Share2, TrendingUp, Shield, Zap, Menu, X,
-  Play, ChevronRight, CheckCircle2, Activity, UserPlus, LayoutDashboard
+  Play, ChevronRight, CheckCircle2, Activity, UserPlus, LayoutDashboard,
+  BarChart3, Calendar
 } from "lucide-react";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -15,9 +16,11 @@ function NavBar() {
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-teal/10 shadow-sm">
       <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <img src={`${basePath}/logo.svg`} alt="NeuroVerse Logo" className="h-14 w-14 object-contain" />
+          <img src={`${basePath}/logo-main.png`} alt="NeuroVerse Logo" className="h-14 w-14 object-contain" />
           <div>
-            <span className="font-bold text-lg text-gray-900">NeuroVerse</span>
+            <span className="font-bold text-lg">
+              <span className="text-teal">neuro</span><span className="text-pink">verse</span>
+            </span>
             <div className="text-[9px] tracking-widest text-teal uppercase font-medium -mt-0.5">Cognitive Health Assessment</div>
           </div>
         </div>
@@ -53,13 +56,11 @@ function NavBar() {
 function HeroSection() {
   return (
     <section className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-white via-teal/5 to-pink/10 pt-20">
-      {/* Blob decorations */}
       <div className="absolute top-20 right-10 w-72 h-72 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-20 left-10 w-80 h-80 bg-pink/15 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-teal/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-16 items-center relative z-10">
-        {/* Left column */}
         <div>
           <div className="inline-flex items-center gap-2 bg-teal/10 text-teal px-4 py-1.5 rounded-full text-sm font-medium mb-6">
             <Activity className="w-3.5 h-3.5" />
@@ -71,8 +72,7 @@ function HeroSection() {
             <span className="text-pink">care.</span>
           </h1>
           <p className="text-gray-600 text-lg leading-relaxed mb-8">
-            NeuroVerse delivers science-backed assessments for individuals at genetic risk for neurological disorders.
-            Monitor trends, receive AI-powered insights, and share results with your physician — all in a private, secure space.
+            NeuroVerse is a cognitive health assessment platform for individuals genetically at risk for neurological disorders — helping predict symptom onset and support personalized physician care.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">
@@ -84,11 +84,10 @@ function HeroSection() {
             </a>
           </div>
 
-          {/* Stats */}
           <div className="flex gap-8 mt-12">
             <div>
               <div className="text-3xl font-bold text-teal">5</div>
-              <div className="text-sm text-gray-500 mt-1">Evaluations</div>
+              <div className="text-sm text-gray-500 mt-1">Interactive evaluations</div>
             </div>
             <div className="w-px bg-gray-200" />
             <div>
@@ -103,42 +102,37 @@ function HeroSection() {
           </div>
         </div>
 
-        {/* Right column — Intro card */}
         <div className="flex justify-center">
           <div className="relative w-full max-w-md">
             <div className="absolute -inset-4 bg-gradient-to-br from-teal/20 to-pink/20 rounded-3xl blur-2xl" />
             <div className="relative bg-white rounded-3xl shadow-2xl overflow-hidden border border-teal/10">
-              {/* Video-style header */}
               <div className="relative bg-gradient-to-br from-teal/80 to-pink/60 aspect-video flex items-center justify-center">
-                {/* Animated neural network */}
                 <svg className="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 400 225">
-                  {[
+                  {([
                     [80,60],[200,45],[320,60],[60,112],[140,100],[200,112],[260,100],[340,112],[80,165],[200,178],[320,165]
-                  ].map(([cx,cy], i) => (
+                  ] as [number,number][]).map(([cx,cy], i) => (
                     <circle key={i} cx={cx} cy={cy} r="5" fill="white" />
                   ))}
-                  {[
+                  {([
                     [80,60,200,45],[200,45,320,60],[80,60,60,112],[80,60,140,100],[200,45,200,112],
                     [200,45,260,100],[320,60,340,112],[320,60,260,100],[60,112,80,165],[140,100,80,165],
                     [200,112,200,178],[260,100,320,165],[340,112,320,165],[140,100,200,112],[260,100,200,112]
-                  ].map(([x1,y1,x2,y2], i) => (
+                  ] as [number,number,number,number][]).map(([x1,y1,x2,y2], i) => (
                     <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="white" strokeWidth="1" />
                   ))}
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <img src={`${basePath}/logo.svg`} className="w-24 h-24 object-contain mb-3 opacity-80" alt="" />
+                  <img src={`${basePath}/logo-main.png`} className="w-24 h-24 object-contain mb-3 opacity-80" alt="" />
                   <p className="text-white/80 text-sm font-medium tracking-wide">NeuroVerse Introduction</p>
                 </div>
                 <Link href="/sign-up" className="relative z-10 w-16 h-16 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-xl transition-all hover:scale-110 group">
                   <Play className="w-6 h-6 text-teal ml-1 group-hover:scale-110 transition-transform" />
                 </Link>
               </div>
-
-              {/* Card info */}
               <div className="p-6">
                 <h3 className="font-bold text-gray-900 mb-1">NeuroVerse 2.0</h3>
                 <p className="text-gray-500 text-sm leading-relaxed">
-                  Complete 5 interactive evaluations and receive a comprehensive neurological risk report in minutes.
+                  NeuroVerse 2.0 envisions a more adaptive platform with AI-driven recommendations, predictive analytics, and weekly comparative tracking — catching potential complications before they escalate.
                 </p>
                 <div className="flex items-center gap-4 mt-4">
                   <span className="text-xs text-teal font-medium bg-teal/10 px-3 py-1 rounded-full">5 Modules</span>
@@ -150,7 +144,6 @@ function HeroSection() {
         </div>
       </div>
 
-      {/* Wave divider */}
       <div className="absolute bottom-0 left-0 right-0">
         <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full fill-white">
           <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" />
@@ -195,15 +188,16 @@ function HowItWorksSection() {
             How It Works
           </h2>
           <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-            From sign-up to full report in four straightforward steps.
+            NeuroVerse guides you through a simple, structured process — from signup to physician-ready reports.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+          <div className="hidden md:block absolute top-12 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-teal via-pink to-teal z-0" />
           {steps.map(({ num, title, desc, icon: Icon, color }) => {
             const isTeal = color === "teal";
             return (
-              <div key={num} className="relative group">
+              <div key={num} className="relative group z-10">
                 <div className={`rounded-2xl p-6 h-full border transition-all hover:shadow-lg ${
                   isTeal
                     ? "bg-gradient-to-br from-teal/5 to-teal/10 border-teal/15 hover:border-teal/30"
@@ -257,11 +251,12 @@ const assessmentModules = [
 
 const platformFeatures = [
   { icon: FileText,   color: "teal" as const, title: "Comprehensive Report",     desc: "A detailed summary of your overall neurological health and risk level, combining all five assessment results." },
-  { icon: TrendingUp, color: "pink" as const, title: "PDF & CSV Export",         desc: "Export your results securely in professional formats ready to present to healthcare providers." },
-  { icon: Share2,     color: "teal" as const, title: "Direct Physician Sharing", desc: "Share your report directly with your doctor — no clinic visit required for initial consultation." },
-  { icon: Shield,     color: "pink" as const, title: "Secure & Private",         desc: "Your health data is handled with the highest standards of security and medical privacy." },
-  { icon: Zap,        color: "teal" as const, title: "AI-Driven Recommendations",desc: "Personalized guidance based on your unique neurological profile and risk factors." },
-  { icon: Activity,   color: "pink" as const, title: "Early Detection Focus",    desc: "Designed for individuals with genetic risk, giving you proactive insight into neurological health." },
+  { icon: Zap,        color: "pink" as const, title: "Actionable Insights",      desc: "Personalized guidance based on your unique neurological profile and risk factors." },
+  { icon: TrendingUp, color: "teal" as const, title: "Predictive Analytics",     desc: "Advanced models that anticipate potential neurological changes before symptoms emerge." },
+  { icon: Share2,     color: "pink" as const, title: "Direct Physician Sharing", desc: "Share your report directly with your doctor — no clinic visit required for initial consultation." },
+  { icon: Shield,     color: "teal" as const, title: "Secure & Private",         desc: "Your health data is handled with the highest standards of security and medical privacy." },
+  { icon: Calendar,   color: "pink" as const, title: "Weekly Comparisons",       desc: "Track your scores week-over-week to identify trends and monitor your neurological health journey." },
+  { icon: BarChart3,  color: "teal" as const, title: "Early Neurological Detection", desc: "Designed for individuals with genetic risk, giving you proactive insight before symptoms appear." },
 ];
 
 function FeaturesSection() {
@@ -276,7 +271,7 @@ function FeaturesSection() {
             Comprehensive Assessment Modules
           </h2>
           <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-            Each module is designed around published neurological research to provide meaningful, actionable data.
+            Each test is designed to capture a different dimension of neurological health — together forming a comprehensive picture of your cognitive wellbeing.
           </p>
         </div>
 
@@ -311,7 +306,7 @@ function FeaturesSection() {
               </div>
               <h3 className="font-semibold text-xl mb-2">Complete All Five</h3>
               <p className="text-white/80 text-sm leading-relaxed">
-                Finishing all modules unlocks your full AI-generated report with an overall risk score, domain breakdown, and recommendations.
+                Complete all five assessments and receive your comprehensive neurological health report — shareable with your doctor.
               </p>
             </div>
             <Link href="/sign-up" className="mt-6 bg-white text-teal px-6 py-3 rounded-full font-semibold text-sm text-center hover:bg-white/90 transition-all">
@@ -320,13 +315,14 @@ function FeaturesSection() {
           </div>
         </div>
 
-        {/* Platform features */}
         <div className="text-center mb-12">
           <h2 className="font-playfair text-4xl font-bold text-gray-900 mb-4">Platform Features</h2>
-          <p className="text-gray-600 text-lg max-w-xl mx-auto">Everything you need to take control of your neurological health journey.</p>
+          <p className="text-gray-600 text-lg max-w-xl mx-auto">
+            NeuroVerse doesn't just give you data — it gives you a clear picture of your neurological health and tools to act on it.
+          </p>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {platformFeatures.slice(0, 4).map(({ icon: Icon, title, desc, color }) => {
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {platformFeatures.slice(0, 6).map(({ icon: Icon, title, desc, color }) => {
             const isTeal = color === "teal";
             return (
               <div key={title} className={`bg-white rounded-2xl p-6 border shadow-sm hover:shadow-md transition-all ${
@@ -352,24 +348,32 @@ function AboutSection() {
   return (
     <section id="about" className="py-24 bg-white">
       <div className="max-w-4xl mx-auto px-6">
-        <div className="bg-gradient-to-br from-teal/5 via-white to-pink/5 rounded-3xl p-10 md:p-14 border border-teal/10 shadow-sm text-center">
+        <div className="bg-gradient-to-br from-teal/10 to-pink/10 rounded-3xl p-10 md:p-14 border border-teal/10 text-center">
           <div className="inline-flex items-center gap-2 bg-teal/10 text-teal px-4 py-1.5 rounded-full text-sm font-medium mb-6">
             About NeuroVerse
           </div>
           <h2 className="font-playfair text-4xl font-bold text-gray-900 mb-6">
-            Born from a Passion for{" "}
-            <span className="text-pink">Neurological Care</span>
+            Born from a Passion for the{" "}
+            <span className="text-pink">Brain</span>
           </h2>
-          <p className="text-gray-600 text-lg leading-relaxed mb-8 max-w-2xl mx-auto">
-            NeuroVerse was built for individuals who carry the weight of family history — who wonder if there's a way to be proactive
-            rather than reactive about brain health. We combine published neurological research with modern AI to give you meaningful
-            insight before symptoms appear.
-          </p>
-          <div className="grid md:grid-cols-3 gap-6 mt-10">
+
+          <div className="bg-gradient-to-br from-white to-teal/5 rounded-2xl p-5 border border-teal/10 hover:shadow-md transition-all mb-8 text-left">
+            <p className="text-gray-600 text-base leading-relaxed mb-3">
+              After publishing a literature review on biomarkers for ALS, Kayla asked a critical question:
+            </p>
+            <p className="font-bold text-gray-900 mt-1 mb-3 text-base">
+              "What if we could detect neurological changes before they become severe?"
+            </p>
+            <p className="text-gray-600 text-sm leading-relaxed">
+              That question became NeuroVerse — a platform designed to empower individuals who may be genetically at risk, helping them and their physicians get ahead of potential neurological changes through accessible, evidence-based assessments.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6 mb-10">
             {[
-              { label: "ALS Biomarker Research", desc: "Based on published literature in early ALS detection" },
-              { label: "Innovation & STEM", desc: "Grounded in neuroscience and machine learning" },
-              { label: "Physician Integration", desc: "Designed to complement, not replace, medical care" },
+              { label: "ALS Biomarker Research",   desc: "Published literature review on early ALS detection biomarkers." },
+              { label: "Innovation & STEM experience", desc: "Grounded in neuroscience and machine learning." },
+              { label: "Physician Integration",    desc: "Designed to complement, not replace, medical care." },
             ].map(({ label, desc }) => (
               <div key={label} className="bg-white rounded-2xl p-6 border border-teal/10 shadow-sm">
                 <div className="w-2 h-2 rounded-full bg-teal mb-3 mx-auto" />
@@ -378,6 +382,12 @@ function AboutSection() {
               </div>
             ))}
           </div>
+
+          <p className="text-gray-600 text-sm leading-relaxed max-w-2xl mx-auto">
+            Ultimately, NeuroVerse represents a commitment to using STEM and innovation to improve lives, one patient at a time. With continued research and real-world testing, it can become a tool that empowers both patients and physicians to better understand the brain.
+          </p>
+
+          <div className="mt-6 text-sm text-gray-400 font-medium">Created by Kayla Hofman · Founder &amp; Creator</div>
         </div>
       </div>
     </section>
@@ -389,15 +399,13 @@ function DisclaimerSection() {
     <section className="py-12 bg-slate-50 border-t border-slate-200">
       <div className="max-w-4xl mx-auto px-6">
         <div className="flex items-start gap-4 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-          <div className="flex-shrink-0 w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center mt-0.5">
+          <div className="flex-shrink-0 w-5 h-5 rounded-full bg-orange-100 flex items-center justify-center mt-0.5">
             <div className="w-2 h-2 rounded-full bg-orange-400" />
           </div>
           <div>
-            <h4 className="font-semibold text-slate-800 mb-1">Important Medical Disclaimer</h4>
+            <h4 className="font-semibold text-slate-800 mb-2">Important Medical Disclaimer</h4>
             <p className="text-slate-600 text-sm leading-relaxed">
-              NeuroVerse is for informational purposes only and is not a substitute for professional medical advice, diagnosis, or treatment.
-              Always seek the guidance of a qualified healthcare provider with any questions you may have regarding your health or a medical condition.
-              Results from this platform should not be used to self-diagnose or replace clinical evaluation.
+              NeuroVerse is designed for informational and screening purposes only. It does not provide medical diagnosis, treatment, or advice. Results should always be discussed with a qualified healthcare professional. If you are experiencing a medical emergency, please call emergency services immediately.
             </p>
           </div>
         </div>
@@ -416,8 +424,7 @@ function CTASection() {
           Before It's Too Late
         </h2>
         <p className="text-white/80 text-lg mb-10 leading-relaxed">
-          Early awareness is your most powerful tool. Start tracking your neurological health today
-          and give yourself the information to act before symptoms appear.
+          Take your first step toward understanding your neurological health today.
         </p>
         <Link href="/sign-up" className="inline-flex items-center gap-2 bg-white text-teal px-10 py-4 rounded-full font-bold text-base hover:bg-white/90 transition-all shadow-xl hover:shadow-2xl hover:scale-105">
           Begin Your Assessment <ChevronRight className="w-5 h-5" />
@@ -440,15 +447,16 @@ export default function LandingPage() {
         <CTASection />
       </main>
       <footer className="bg-gray-900 text-gray-400 py-10">
-        <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img src={`${basePath}/logo.svg`} alt="" className="w-7 h-7 opacity-70" />
-            <span className="font-semibold text-white">NeuroVerse</span>
-          </div>
-          <p className="text-sm">© {new Date().getFullYear()} NeuroVerse. All rights reserved.</p>
-          <div className="flex gap-6 text-sm">
-            <Link href="/sign-in" className="hover:text-white transition-colors">Sign In</Link>
-            <Link href="/sign-up" className="hover:text-white transition-colors">Begin Assessment</Link>
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="border-t border-gray-700 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
+            <div className="flex items-center gap-3">
+              <img src={`${basePath}/logo-main.png`} alt="" className="w-8 h-8 object-contain opacity-80" />
+              <span className="font-semibold text-white">
+                <span className="text-teal">neuro</span><span className="text-pink">verse</span>
+              </span>
+            </div>
+            <p>© 2026 NeuroVerse. Created by Kayla Hofman. All rights reserved.</p>
+            <p className="text-xs text-gray-600">For informational purposes only. Not a substitute for medical advice.</p>
           </div>
         </div>
       </footer>
