@@ -4,47 +4,170 @@ import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Dna, AlertCircle, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, AlertCircle, CheckCircle2, ChevronDown, ChevronUp } from "lucide-react";
 
-interface BoolToggleProps {
-  label: string;
-  description?: string;
-  value: boolean;
-  onChange: (v: boolean) => void;
+const RELATIVES = [
+  "Mother", "Father", "Sister", "Brother",
+  "Maternal Grandmother", "Maternal Grandfather",
+  "Paternal Grandmother", "Paternal Grandfather",
+  "Aunt / Uncle", "Other relative",
+];
+
+interface DiseaseEntry {
+  relatives: string[];
+  ageOfOnset: string;
 }
 
-function BoolToggle({ label, description, value, onChange }: BoolToggleProps) {
+interface GeneticFormState {
+  als: DiseaseEntry;
+  parkinsons: DiseaseEntry;
+  alzheimers: DiseaseEntry;
+  ms: DiseaseEntry;
+  huntingtons: DiseaseEntry;
+  epilepsy: DiseaseEntry;
+  headInjury: boolean;
+  headInjuryDetails: string;
+  otherConditions: string;
+  knownMarkers: string;
+}
+
+const emptyDisease = (): DiseaseEntry => ({ relatives: [], ageOfOnset: "" });
+
+const defaultForm = (): GeneticFormState => ({
+  als: emptyDisease(),
+  parkinsons: emptyDisease(),
+  alzheimers: emptyDisease(),
+  ms: emptyDisease(),
+  huntingtons: emptyDisease(),
+  epilepsy: emptyDisease(),
+  headInjury: false,
+  headInjuryDetails: "",
+  otherConditions: "",
+  knownMarkers: "",
+});
+
+function serializeForm(form: GeneticFormState): string {
+  return JSON.stringify(form);
+}
+
+function deserializeForm(raw: string | null | undefined): GeneticFormState {
+  if (!raw) return defaultForm();
+  try {
+    return { ...defaultForm(), ...JSON.parse(raw) };
+  } catch {
+    return defaultForm();
+  }
+}
+
+// ── Relative selector for a single disease ──────────────────────────────────
+
+interface DiseaseSectionProps {
+  title: string;
+  subtitle?: string;
+  entry: DiseaseEntry;
+  onChange: (entry: DiseaseEntry) => void;
+}
+
+function DiseaseSection({ title, subtitle, entry, onChange }: DiseaseSectionProps) {
+  const [expanded, setExpanded] = useState(entry.relatives.length > 0);
+
+  const hasAffected = entry.relatives.length > 0;
+
+  function toggleRelative(rel: string) {
+    const next = entry.relatives.includes(rel)
+      ? entry.relatives.filter(r => r !== rel)
+      : [...entry.relatives, rel];
+    onChange({ ...entry, relatives: next });
+    if (next.length > 0) setExpanded(true);
+  }
+
+  function markNone() {
+    onChange({ ...entry, relatives: [], ageOfOnset: "" });
+    setExpanded(false);
+  }
+
   return (
-    <div className="flex items-center justify-between gap-4 py-3 border-b border-border last:border-0">
-      <div>
-        <p className="font-medium text-sm">{label}</p>
-        {description && <p className="text-xs text-muted-foreground mt-0.5">{description}</p>}
-      </div>
-      <div className="flex gap-2 shrink-0">
-        <Button
-          type="button"
-          size="sm"
-          variant={value ? "default" : "outline"}
-          onClick={() => onChange(true)}
-          className="w-16"
-        >
-          Yes
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant={!value ? "default" : "outline"}
-          onClick={() => onChange(false)}
-          className="w-16"
-        >
-          No
-        </Button>
-      </div>
+    <div className="border border-border rounded-xl overflow-hidden">
+      {/* Header row */}
+      <button
+        type="button"
+        onClick={() => setExpanded(e => !e)}
+        className="w-full flex items-center justify-between px-5 py-4 bg-background hover:bg-muted/40 transition-colors text-left"
+      >
+        <div>
+          <p className="font-semibold text-sm">{title}</p>
+          {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
+        </div>
+        <div className="flex items-center gap-3 shrink-0">
+          {hasAffected && (
+            <span className="text-xs font-medium text-teal bg-teal/10 px-2.5 py-1 rounded-full">
+              {entry.relatives.length} affected
+            </span>
+          )}
+          {expanded ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+        </div>
+      </button>
+
+      {/* Expanded body */}
+      {expanded && (
+        <div className="px-5 pb-5 pt-3 space-y-5 border-t border-border bg-muted/20">
+          <div>
+            <Label className="text-xs text-muted-foreground uppercase tracking-wide mb-3 block">
+              Which family members are affected? (select all that apply)
+            </Label>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={markNone}
+                className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
+                  !hasAffected
+                    ? "bg-muted border-border text-muted-foreground font-medium"
+                    : "bg-background border-border text-muted-foreground hover:border-border/80"
+                }`}
+              >
+                None
+              </button>
+              {RELATIVES.map(rel => (
+                <button
+                  key={rel}
+                  type="button"
+                  onClick={() => toggleRelative(rel)}
+                  className={`px-3 py-1.5 rounded-full text-sm border transition-all ${
+                    entry.relatives.includes(rel)
+                      ? "bg-teal text-white border-teal font-medium shadow-sm"
+                      : "bg-background border-border text-muted-foreground hover:border-teal/50 hover:text-foreground"
+                  }`}
+                >
+                  {rel}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {hasAffected && (
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground uppercase tracking-wide">
+                Approximate age of onset (optional)
+              </Label>
+              <input
+                type="text"
+                placeholder="e.g. late 60s, age 72, unknown…"
+                value={entry.ageOfOnset}
+                onChange={e => onChange({ ...entry, ageOfOnset: e.target.value })}
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
+
+// ── Main page ───────────────────────────────────────────────────────────────
 
 export default function AssessmentGenetic() {
   const { id } = useParams();
@@ -52,13 +175,7 @@ export default function AssessmentGenetic() {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
 
-  const [familyHistoryAls, setFamilyHistoryAls] = useState(false);
-  const [familyHistoryParkinsons, setFamilyHistoryParkinsons] = useState(false);
-  const [familyHistoryAlzheimers, setFamilyHistoryAlzheimers] = useState(false);
-  const [familyHistoryMs, setFamilyHistoryMs] = useState(false);
-  const [headInjuryHistory, setHeadInjuryHistory] = useState(false);
-  const [familyHistoryOther, setFamilyHistoryOther] = useState("");
-  const [knownGeneticMarkers, setKnownGeneticMarkers] = useState("");
+  const [form, setForm] = useState<GeneticFormState>(defaultForm());
   const [populated, setPopulated] = useState(false);
 
   const { data: assessment } = useGetAssessment(assessmentId, {
@@ -68,16 +185,30 @@ export default function AssessmentGenetic() {
   useEffect(() => {
     if (assessment?.geneticFactors && !populated) {
       const g = assessment.geneticFactors;
-      setFamilyHistoryAls(g.familyHistoryAls);
-      setFamilyHistoryParkinsons(g.familyHistoryParkinsons);
-      setFamilyHistoryAlzheimers(g.familyHistoryAlzheimers);
-      setFamilyHistoryMs(g.familyHistoryMs);
-      setHeadInjuryHistory(g.headInjuryHistory);
-      if (g.familyHistoryOther) setFamilyHistoryOther(g.familyHistoryOther);
-      if (g.knownGeneticMarkers) setKnownGeneticMarkers(g.knownGeneticMarkers);
+      // Try to load rich form from familyHistoryOther (new format)
+      const richForm = deserializeForm(g.familyHistoryOther ?? null);
+      // Merge legacy boolean fields for assessments saved before this update
+      if (richForm.als.relatives.length === 0 && g.familyHistoryAls) {
+        richForm.als = { relatives: ["Unknown relative"], ageOfOnset: "" };
+      }
+      if (richForm.parkinsons.relatives.length === 0 && g.familyHistoryParkinsons) {
+        richForm.parkinsons = { relatives: ["Unknown relative"], ageOfOnset: "" };
+      }
+      if (richForm.alzheimers.relatives.length === 0 && g.familyHistoryAlzheimers) {
+        richForm.alzheimers = { relatives: ["Unknown relative"], ageOfOnset: "" };
+      }
+      if (richForm.ms.relatives.length === 0 && g.familyHistoryMs) {
+        richForm.ms = { relatives: ["Unknown relative"], ageOfOnset: "" };
+      }
+      richForm.headInjury = g.headInjuryHistory;
+      if (g.knownGeneticMarkers) richForm.knownMarkers = g.knownGeneticMarkers;
+      setForm(richForm);
       setPopulated(true);
     }
   }, [assessment, populated]);
+
+  const setDisease = (key: keyof Pick<GeneticFormState, "als" | "parkinsons" | "alzheimers" | "ms" | "huntingtons" | "epilepsy">) =>
+    (entry: DiseaseEntry) => setForm(f => ({ ...f, [key]: entry }));
 
   const saveResult = useSaveGeneticFactors();
 
@@ -86,13 +217,14 @@ export default function AssessmentGenetic() {
       {
         id: assessmentId,
         data: {
-          familyHistoryAls,
-          familyHistoryParkinsons,
-          familyHistoryAlzheimers,
-          familyHistoryMs,
-          headInjuryHistory,
-          familyHistoryOther: familyHistoryOther || undefined,
-          knownGeneticMarkers: knownGeneticMarkers || undefined,
+          familyHistoryAls: form.als.relatives.length > 0,
+          familyHistoryParkinsons: form.parkinsons.relatives.length > 0,
+          familyHistoryAlzheimers: form.alzheimers.relatives.length > 0,
+          familyHistoryMs: form.ms.relatives.length > 0,
+          headInjuryHistory: form.headInjury,
+          // Serialize full rich form into familyHistoryOther for retrieval
+          familyHistoryOther: serializeForm(form),
+          knownGeneticMarkers: form.knownMarkers || undefined,
         },
       },
       {
@@ -106,23 +238,31 @@ export default function AssessmentGenetic() {
 
   const alreadySaved = !!assessment?.geneticFactors;
 
+  const DISEASES: { key: keyof Pick<GeneticFormState, "als" | "parkinsons" | "alzheimers" | "ms" | "huntingtons" | "epilepsy">; title: string; subtitle?: string }[] = [
+    { key: "als",         title: "ALS (Amyotrophic Lateral Sclerosis)", subtitle: "Also known as Lou Gehrig's disease" },
+    { key: "parkinsons",  title: "Parkinson's Disease" },
+    { key: "alzheimers",  title: "Alzheimer's Disease" },
+    { key: "ms",          title: "Multiple Sclerosis (MS)" },
+    { key: "huntingtons", title: "Huntington's Disease" },
+    { key: "epilepsy",    title: "Epilepsy or Seizure Disorder" },
+  ];
+
   return (
     <AppLayout>
       <div className="max-w-2xl mx-auto space-y-8">
-        <Button
-          variant="ghost"
-          onClick={() => setLocation(`/assessment/${assessmentId}`)}
-          className="-ml-4"
-        >
+        <Button variant="ghost" onClick={() => setLocation(`/assessment/${assessmentId}`)} className="-ml-4">
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Overview
         </Button>
 
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-3xl font-bold font-playfair flex items-center gap-2" style={{ background: "linear-gradient(to right, #4DB8AF, #E8A0B4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
+            <h1
+              className="text-3xl font-bold font-playfair"
+              style={{ background: "linear-gradient(to right, #4DB8AF, #E8A0B4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}
+            >
               Genetic Risk Factors
             </h1>
-            <p className="text-muted-foreground mt-1">This information is confidential and only used to generate your report.</p>
+            <p className="text-muted-foreground mt-1">This information is confidential and only used to generate your neurological risk report.</p>
           </div>
           {alreadySaved && (
             <span className="flex items-center gap-1.5 text-sm text-green-600 bg-green-50 border border-green-200 px-3 py-1 rounded-full shrink-0">
@@ -131,74 +271,93 @@ export default function AssessmentGenetic() {
           )}
         </div>
 
+        {/* Family history per disease */}
         <Card>
           <CardHeader>
-            <CardTitle>Family History</CardTitle>
+            <CardTitle>Family History by Condition</CardTitle>
             <CardDescription>
-              Do any immediate family members (parents, siblings) have a history of these conditions?
+              For each condition, tap to expand and select which family members have been diagnosed. Include parents, siblings, and grandparents.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <BoolToggle
-              label="ALS (Amyotrophic Lateral Sclerosis)"
-              description="Also known as Lou Gehrig's disease"
-              value={familyHistoryAls}
-              onChange={setFamilyHistoryAls}
-            />
-            <BoolToggle
-              label="Parkinson's Disease"
-              value={familyHistoryParkinsons}
-              onChange={setFamilyHistoryParkinsons}
-            />
-            <BoolToggle
-              label="Alzheimer's Disease"
-              value={familyHistoryAlzheimers}
-              onChange={setFamilyHistoryAlzheimers}
-            />
-            <BoolToggle
-              label="Multiple Sclerosis (MS)"
-              value={familyHistoryMs}
-              onChange={setFamilyHistoryMs}
-            />
-            <BoolToggle
-              label="Head Injury History"
-              description="Significant head trauma (TBI, concussion) in your own history"
-              value={headInjuryHistory}
-              onChange={setHeadInjuryHistory}
-            />
+          <CardContent className="space-y-3">
+            {DISEASES.map(({ key, title, subtitle }) => (
+              <DiseaseSection
+                key={key}
+                title={title}
+                subtitle={subtitle}
+                entry={form[key] as DiseaseEntry}
+                onChange={setDisease(key)}
+              />
+            ))}
           </CardContent>
         </Card>
 
+        {/* Head injury */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Personal Head Injury History</CardTitle>
+            <CardDescription>Significant head trauma in your own medical history (TBI, concussion, etc.)</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex gap-3">
+              <Button
+                type="button"
+                variant={form.headInjury ? "default" : "outline"}
+                onClick={() => setForm(f => ({ ...f, headInjury: true }))}
+                className="flex-1"
+              >
+                Yes
+              </Button>
+              <Button
+                type="button"
+                variant={!form.headInjury ? "default" : "outline"}
+                onClick={() => setForm(f => ({ ...f, headInjury: false, headInjuryDetails: "" }))}
+                className="flex-1"
+              >
+                No
+              </Button>
+            </div>
+            {form.headInjury && (
+              <div className="space-y-1.5">
+                <Label className="text-sm">Details (optional)</Label>
+                <Textarea
+                  placeholder="e.g. concussion in 2018, TBI from car accident, multiple sports concussions…"
+                  value={form.headInjuryDetails}
+                  onChange={e => setForm(f => ({ ...f, headInjuryDetails: e.target.value }))}
+                  rows={2}
+                />
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Other / genetic markers */}
         <Card>
           <CardHeader>
             <CardTitle>Additional Details (Optional)</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Other family history</label>
+          <CardContent className="space-y-5">
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium">Other neurological conditions in the family</Label>
               <Textarea
-                placeholder="Any other neurological conditions in the family not listed above..."
-                value={familyHistoryOther}
-                onChange={(e) => setFamilyHistoryOther(e.target.value)}
+                placeholder="Any other conditions not listed above (e.g. Lewy body dementia, ataxia, neuropathy)…"
+                value={form.otherConditions}
+                onChange={e => setForm(f => ({ ...f, otherConditions: e.target.value }))}
                 rows={3}
               />
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Known genetic markers</label>
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium">Known genetic markers or test results</Label>
               <Textarea
-                placeholder="If you've had genetic testing, list any relevant markers (e.g., APOE ε4, SOD1)..."
-                value={knownGeneticMarkers}
-                onChange={(e) => setKnownGeneticMarkers(e.target.value)}
-                rows={3}
+                placeholder="e.g. APOE ε4 carrier, SOD1 mutation, LRRK2 variant, 23andMe results…"
+                value={form.knownMarkers}
+                onChange={e => setForm(f => ({ ...f, knownMarkers: e.target.value }))}
+                rows={2}
               />
             </div>
 
-            <div className="space-y-3">
-              <Button
-                onClick={handleSubmit}
-                disabled={saveResult.isPending}
-                className="w-full"
-              >
+            <div className="space-y-3 pt-2">
+              <Button onClick={handleSubmit} disabled={saveResult.isPending} className="w-full">
                 {saveResult.isPending ? "Saving..." : alreadySaved ? "Update & Continue" : "Save & Continue"}
               </Button>
               {saveResult.isError && (
