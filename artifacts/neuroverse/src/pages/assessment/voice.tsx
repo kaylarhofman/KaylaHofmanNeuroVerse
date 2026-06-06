@@ -294,18 +294,18 @@ export default function AssessmentVoice() {
             <div className="space-y-4">
               <div className="flex justify-between">
                 <Label>Vocal Clarity</Label>
-                <span className="text-sm text-muted-foreground">{clarityScore[0]} / 100</span>
+                <span className="text-sm font-semibold text-foreground">{clarityScore[0]} / 100</span>
               </div>
-              <Slider value={clarityScore} onValueChange={setClarityScore} max={100} step={1} />
+              <Slider value={clarityScore} max={100} step={1} disabled className="opacity-100" />
               <p className="text-xs text-muted-foreground">0 = Very slurred or muffled, 100 = Perfectly clear</p>
             </div>
 
             <div className="space-y-4">
               <div className="flex justify-between">
                 <Label>Tone Stability</Label>
-                <span className="text-sm text-muted-foreground">{toneScore[0]} / 100</span>
+                <span className="text-sm font-semibold text-foreground">{toneScore[0]} / 100</span>
               </div>
-              <Slider value={toneScore} onValueChange={setToneScore} max={100} step={1} />
+              <Slider value={toneScore} max={100} step={1} disabled className="opacity-100" />
               <p className="text-xs text-muted-foreground">0 = Very shaky or weak, 100 = Strong and stable</p>
             </div>
 
