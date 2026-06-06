@@ -4,7 +4,7 @@ import {
   Brain, Mic, Footprints, MousePointerClick, Dna,
   FileText, Share2, TrendingUp, Shield, Zap, Menu, X,
   Play, ChevronRight, CheckCircle2, Activity, UserPlus, LayoutDashboard,
-  BarChart3, Calendar
+  BarChart3, Calendar, BookOpen, Sparkles
 } from "lucide-react";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -181,13 +181,13 @@ const steps = [
 
 function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="py-24 bg-white">
+    <section id="how-it-works" className="py-24 bg-gradient-to-br from-teal/5 to-pink/5">
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 bg-teal/10 text-teal px-4 py-1.5 rounded-full text-sm font-medium mb-4">
             How It Works
           </div>
-          <h2 className="font-playfair text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+          <h2 className="font-playfair text-4xl font-bold text-gray-900 mb-4">
             Your Path to{" "}
             <span className="text-teal">Neurological Insight</span>
           </h2>
@@ -196,26 +196,18 @@ function HowItWorksSection() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+        <div className="grid md:grid-cols-4 gap-6 relative">
           <div className="hidden md:block absolute top-12 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-teal via-pink to-teal z-0" />
-          {steps.map(({ num, title, desc, icon: Icon, color }) => {
+          {steps.map(({ num, title, desc, icon: Icon, color }, i) => {
             const isTeal = color === "teal";
             return (
-              <div key={num} className="relative group z-10">
-                <div className={`rounded-2xl p-6 h-full border transition-all hover:shadow-lg ${
-                  isTeal
-                    ? "bg-gradient-to-br from-teal/5 to-teal/10 border-teal/15 hover:border-teal/30"
-                    : "bg-gradient-to-br from-pink/5 to-pink/10 border-pink/15 hover:border-pink/30"
-                }`}>
-                  <div className={`text-5xl font-bold font-playfair mb-4 leading-none ${isTeal ? "text-teal/20" : "text-pink/20"}`}>{num}</div>
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${
-                    isTeal ? "bg-teal/10 group-hover:bg-teal/20 text-teal" : "bg-pink/10 group-hover:bg-pink/20 text-pink"
-                  }`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className={`font-semibold text-lg mb-2 ${isTeal ? "text-teal" : "text-pink"}`}>{title}</h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">{desc}</p>
+              <div key={num} className="relative z-10 flex flex-col items-center text-center">
+                <div className={`w-24 h-24 rounded-full flex items-center justify-center mb-6 border-4 border-white shadow-lg ${isTeal ? "bg-teal" : "bg-pink"}`}>
+                  <Icon className="text-white" size={32} />
                 </div>
+                <span className={`text-xs font-bold tracking-widest mb-2 ${isTeal ? "text-teal" : "text-pink"}`}>{num}</span>
+                <h3 className="font-bold text-gray-900 mb-2 text-base">{title}</h3>
+                <p className="text-gray-500 text-sm leading-relaxed">{desc}</p>
               </div>
             );
           })}
@@ -351,47 +343,66 @@ function FeaturesSection() {
 function AboutSection() {
   return (
     <section id="about" className="py-24 bg-white">
-      <div className="max-w-4xl mx-auto px-6">
-        <div className="bg-gradient-to-br from-teal/10 to-pink/10 rounded-3xl p-10 md:p-14 border border-teal/10 text-center">
-          <div className="inline-flex items-center gap-2 bg-teal/10 text-teal px-4 py-1.5 rounded-full text-sm font-medium mb-6">
-            About NeuroVerse
-          </div>
-          <h2 className="font-playfair text-4xl font-bold text-gray-900 mb-6">
-            Born from a Passion for the{" "}
-            <span className="text-pink">Brain</span>
-          </h2>
-
-          <div className="bg-gradient-to-br from-white to-teal/5 rounded-2xl p-5 border border-teal/10 hover:shadow-md transition-all mb-8 text-left">
-            <p className="text-gray-600 text-base leading-relaxed mb-3">
-              After publishing a literature review on biomarkers for ALS, Kayla asked a critical question:
-            </p>
-            <p className="font-bold text-gray-900 mt-1 mb-3 text-base">
-              "What if we could detect neurological changes before they become severe?"
-            </p>
-            <p className="text-gray-600 text-sm leading-relaxed">
-              That question became NeuroVerse — a platform designed to empower individuals who may be genetically at risk, helping them and their physicians get ahead of potential neurological changes through accessible, evidence-based assessments.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6 mb-10">
-            {[
-              { label: "ALS Biomarker Research",   desc: "Published literature review on early ALS detection biomarkers." },
-              { label: "Innovation & STEM experience", desc: "Grounded in neuroscience and machine learning." },
-              { label: "Physician Integration",    desc: "Designed to complement, not replace, medical care." },
-            ].map(({ label, desc }) => (
-              <div key={label} className="bg-white rounded-2xl p-6 border border-teal/10 shadow-sm">
-                <div className="w-2 h-2 rounded-full bg-teal mb-3 mx-auto" />
-                <h4 className="font-semibold text-gray-900 mb-1">{label}</h4>
-                <p className="text-gray-500 text-sm">{desc}</p>
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="grid md:grid-cols-2 gap-16 items-center">
+          {/* Left: visual card */}
+          <div className="relative">
+            <div className="bg-gradient-to-br from-teal/10 to-pink/10 rounded-3xl p-10 border border-teal/10">
+              {/* Profile card */}
+              <div className="bg-white rounded-2xl p-8 shadow-lg">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-14 h-14 bg-gradient-to-br from-teal to-teal/70 rounded-2xl flex items-center justify-center">
+                    <Brain className="text-white" size={26} />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-gray-900">Kayla Hofman</h3>
+                    <p className="text-teal text-sm font-medium">Founder &amp; Creator</p>
+                  </div>
+                </div>
+                <p className="text-gray-600 text-sm leading-relaxed italic">
+                  "What if there was a more accessible way to detect neurological changes before they become severe?"
+                </p>
               </div>
-            ))}
+              {/* Two info cards */}
+              <div className="grid grid-cols-2 gap-4 mt-4">
+                <div className="bg-white rounded-xl p-4 shadow-sm border border-teal/10">
+                  <BookOpen className="text-teal mb-2" size={20} />
+                  <p className="text-xs font-semibold text-gray-800">ALS Biomarker Research</p>
+                  <p className="text-xs text-gray-500 mt-1">Published literature review</p>
+                </div>
+                <div className="bg-white rounded-xl p-4 shadow-sm border border-pink/10">
+                  <Sparkles className="text-pink mb-2" size={20} />
+                  <p className="text-xs font-semibold text-gray-800">UCI BEAM Program</p>
+                  <p className="text-xs text-gray-500 mt-1">Innovation &amp; STEM experience</p>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <p className="text-gray-600 text-sm leading-relaxed max-w-2xl mx-auto">
-            Ultimately, NeuroVerse represents a commitment to using STEM and innovation to improve lives, one patient at a time. With continued research and real-world testing, it can become a tool that empowers both patients and physicians to better understand the brain.
-          </p>
-
-          <div className="mt-6 text-sm text-gray-400 font-medium">Created by Kayla Hofman · Founder &amp; Creator</div>
+          {/* Right: text content */}
+          <div>
+            <div className="inline-flex items-center gap-2 bg-pink/10 text-pink px-4 py-1.5 rounded-full text-sm font-medium mb-6">
+              Our Story
+            </div>
+            <h2 className="font-playfair text-4xl font-bold text-gray-900 mb-6">
+              Born from a Passion for the{" "}
+              <span className="text-teal">Human Brain</span>
+            </h2>
+            <div className="space-y-4 text-gray-600 leading-relaxed">
+              <p>
+                When Kayla Hofman first began studying human anatomy, she was struck by a profound realization: our entire identity depends on the brain — yet it is remarkably vulnerable. Research shows that{" "}
+                <strong className="text-gray-800">1 in 5 adults</strong>{" "}
+                will experience a serious neurological disorder in their lifetime.
+              </p>
+              <p>
+                After publishing a literature review on biomarkers for ALS, Kayla asked a critical question:{" "}
+                <em>What if we could detect neurological changes before they become severe?</em>
+              </p>
+              <p>
+                That question became NeuroVerse — a platform designed to empower individuals who may be genetically at risk, helping them and their physicians get ahead of potential neurological changes through accessible, evidence-based assessments.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
