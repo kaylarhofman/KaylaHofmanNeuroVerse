@@ -19,7 +19,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <aside className="w-full md:w-64 border-r border-sidebar-border bg-sidebar flex-shrink-0 flex flex-col">
         {/* Logo */}
         <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
-          <Link href="/dashboard" className="flex items-center gap-2.5 outline-none">
+          <Link href="/" className="flex items-center gap-2.5 outline-none">
             <img src={`${basePath}/logo-main.png`} alt="NeuroVerse" className="h-9 w-auto" />
             <span
               className="text-lg font-semibold tracking-tight font-playfair"
