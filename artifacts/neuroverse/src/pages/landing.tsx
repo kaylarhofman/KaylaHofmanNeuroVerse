@@ -31,8 +31,8 @@ function NavBar() {
           <a href="#about" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">About</a>
           <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">How It Works</a>
           <a href="#assessments" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Assessments</a>
-          <a href="#our-story" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Our Story</a>
           <a href="#vision" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Vision</a>
+          <a href="#our-story" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Our Story</a>
           {isSignedIn ? (
             <Link href="/dashboard" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-teal/90 transition-all shadow-sm">
               Go to Dashboard
@@ -54,8 +54,8 @@ function NavBar() {
           <a href="#about" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>About</a>
           <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>How It Works</a>
           <a href="#assessments" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Assessments</a>
-          <a href="#our-story" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Our Story</a>
           <a href="#vision" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Vision</a>
+          <a href="#our-story" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Our Story</a>
           {isSignedIn ? (
             <Link href="/dashboard" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold w-fit" onClick={() => setMenuOpen(false)}>
               Go to Dashboard
