@@ -1,13 +1,13 @@
 import { AppLayout } from "@/components/layout/AppLayout";
-import { useSaveVoiceResult, getGetAssessmentQueryKey } from "@workspace/api-client-react";
+import { useSaveVoiceResult, getGetAssessmentQueryKey, useGetAssessment } from "@workspace/api-client-react";
 import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Mic } from "lucide-react";
+import { ArrowLeft, Mic, AlertCircle, CheckCircle2 } from "lucide-react";
 
 export default function AssessmentVoice() {
   const { id } = useParams();
@@ -18,6 +18,19 @@ export default function AssessmentVoice() {
   const [clarityScore, setClarityScore] = useState([50]);
   const [toneScore, setToneScore] = useState([50]);
   const [selfRating, setSelfRating] = useState(3);
+  const [populated, setPopulated] = useState(false);
+
+  const { data: assessment } = useGetAssessment(assessmentId, {
+    query: { enabled: !!assessmentId, queryKey: getGetAssessmentQueryKey(assessmentId) }
+  });
+
+  useEffect(() => {
+    if (assessment?.voiceResult && !populated) {
+      setClarityScore([assessment.voiceResult.clarityScore]);
+      setToneScore([assessment.voiceResult.toneScore]);
+      setPopulated(true);
+    }
+  }, [assessment, populated]);
 
   const saveResult = useSaveVoiceResult();
 
@@ -38,6 +51,8 @@ export default function AssessmentVoice() {
     });
   };
 
+  const alreadySaved = !!assessment?.voiceResult;
+
   return (
     <AppLayout>
       <div className="max-w-2xl mx-auto space-y-8">
@@ -45,9 +60,16 @@ export default function AssessmentVoice() {
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Overview
         </Button>
 
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Voice & Speech</h1>
-          <p className="text-muted-foreground mt-1">Read the passage below aloud at your normal speaking volume and pace.</p>
+        <div className="flex items-center gap-3">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Voice & Speech</h1>
+            <p className="text-muted-foreground mt-1">Read the passage below aloud at your normal speaking volume and pace.</p>
+          </div>
+          {alreadySaved && (
+            <span className="flex items-center gap-1.5 text-sm text-green-600 bg-green-50 border border-green-200 px-3 py-1 rounded-full shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5" /> Saved
+            </span>
+          )}
         </div>
 
         <Card>
@@ -73,11 +95,11 @@ export default function AssessmentVoice() {
                 <Label>Vocal Clarity</Label>
                 <span className="text-sm text-muted-foreground">{clarityScore[0]} / 100</span>
               </div>
-              <Slider 
-                value={clarityScore} 
-                onValueChange={setClarityScore} 
-                max={100} 
-                step={1} 
+              <Slider
+                value={clarityScore}
+                onValueChange={setClarityScore}
+                max={100}
+                step={1}
               />
               <p className="text-xs text-muted-foreground">0 = Very slurred or muffled, 100 = Perfectly clear</p>
             </div>
@@ -87,11 +109,11 @@ export default function AssessmentVoice() {
                 <Label>Tone Stability</Label>
                 <span className="text-sm text-muted-foreground">{toneScore[0]} / 100</span>
               </div>
-              <Slider 
-                value={toneScore} 
-                onValueChange={setToneScore} 
-                max={100} 
-                step={1} 
+              <Slider
+                value={toneScore}
+                onValueChange={setToneScore}
+                max={100}
+                step={1}
               />
               <p className="text-xs text-muted-foreground">0 = Very shaky or weak, 100 = Strong and stable</p>
             </div>
@@ -112,9 +134,17 @@ export default function AssessmentVoice() {
               </div>
             </div>
 
-            <Button onClick={handleSubmit} disabled={saveResult.isPending} className="w-full">
-              {saveResult.isPending ? "Saving..." : "Save & Continue"}
-            </Button>
+            <div className="space-y-3">
+              <Button onClick={handleSubmit} disabled={saveResult.isPending} className="w-full">
+                {saveResult.isPending ? "Saving..." : alreadySaved ? "Update & Continue" : "Save & Continue"}
+              </Button>
+              {saveResult.isError && (
+                <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-4 py-3">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  Failed to save results. Please check your connection and try again.
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>

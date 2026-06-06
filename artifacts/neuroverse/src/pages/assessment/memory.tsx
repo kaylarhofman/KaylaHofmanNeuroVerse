@@ -1,12 +1,12 @@
 import { AppLayout } from "@/components/layout/AppLayout";
-import { useSaveMemoryResult, getGetAssessmentQueryKey } from "@workspace/api-client-react";
+import { useSaveMemoryResult, getGetAssessmentQueryKey, useGetAssessment } from "@workspace/api-client-react";
 import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, AlertCircle, CheckCircle2 } from "lucide-react";
 
 const generateSequence = (length: number) => {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -29,11 +29,15 @@ export default function AssessmentMemory() {
   const [round, setRound] = useState(0);
   const totalRounds = 3;
   const initialLength = 5;
-  
+
   const [sequence, setSequence] = useState("");
   const [userInput, setUserInput] = useState("");
   const [score, setScore] = useState(0);
   const [totalChars, setTotalChars] = useState(0);
+
+  const { data: assessment } = useGetAssessment(assessmentId, {
+    query: { enabled: !!assessmentId, queryKey: getGetAssessmentQueryKey(assessmentId) }
+  });
 
   const saveResult = useSaveMemoryResult();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -44,11 +48,11 @@ export default function AssessmentMemory() {
     setSequence(newSeq);
     setTestState('showing');
     setUserInput("");
-    
+
     setTimeout(() => {
       setTestState('recalling');
       setTimeout(() => inputRef.current?.focus(), 100);
-    }, 3000); // Show for 3 seconds
+    }, 3000);
   };
 
   const handleRecallSubmit = (e: React.FormEvent) => {
@@ -88,6 +92,8 @@ export default function AssessmentMemory() {
     });
   };
 
+  const alreadySaved = !!assessment?.memoryResult;
+
   return (
     <AppLayout>
       <div className="max-w-2xl mx-auto space-y-8">
@@ -95,9 +101,16 @@ export default function AssessmentMemory() {
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Overview
         </Button>
 
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Memory Recall</h1>
-          <p className="text-muted-foreground mt-1">Test your short-term sequence memory.</p>
+        <div className="flex items-center gap-3">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Memory Recall</h1>
+            <p className="text-muted-foreground mt-1">Test your short-term sequence memory.</p>
+          </div>
+          {alreadySaved && testState === 'intro' && round === 0 && (
+            <span className="flex items-center gap-1.5 text-sm text-green-600 bg-green-50 border border-green-200 px-3 py-1 rounded-full shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5" /> Previously saved
+            </span>
+          )}
         </div>
 
         <Card>
@@ -108,9 +121,14 @@ export default function AssessmentMemory() {
             </CardDescription>
           </CardHeader>
           <CardContent className="py-8">
-            
+
             {testState === 'intro' && (
               <div className="text-center space-y-6">
+                {alreadySaved && round === 0 && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3 text-sm text-blue-700">
+                    You have a previous result saved. Completing the test again will update your score.
+                  </div>
+                )}
                 <p className="text-lg">Sequence length: <strong className="text-primary">{initialLength + round} characters</strong></p>
                 <Button onClick={startRound} size="lg">Show Sequence</Button>
               </div>
@@ -131,7 +149,7 @@ export default function AssessmentMemory() {
               <form onSubmit={handleRecallSubmit} className="max-w-xs mx-auto space-y-6">
                 <div className="space-y-2">
                   <label className="text-sm font-medium">What was the sequence?</label>
-                  <Input 
+                  <Input
                     ref={inputRef}
                     value={userInput}
                     onChange={e => setUserInput(e.target.value)}
@@ -157,9 +175,17 @@ export default function AssessmentMemory() {
                     {Math.round((score / totalChars) * 100)}% Accuracy
                   </div>
                 </div>
-                <Button onClick={handleSubmit} disabled={saveResult.isPending} size="lg" className="w-full max-w-xs">
-                  {saveResult.isPending ? "Saving..." : "Save & Continue"}
-                </Button>
+                <div className="space-y-3">
+                  <Button onClick={handleSubmit} disabled={saveResult.isPending} size="lg" className="w-full max-w-xs">
+                    {saveResult.isPending ? "Saving..." : alreadySaved ? "Update & Continue" : "Save & Continue"}
+                  </Button>
+                  {saveResult.isError && (
+                    <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-4 py-3">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      Failed to save results. Please check your connection and try again.
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 

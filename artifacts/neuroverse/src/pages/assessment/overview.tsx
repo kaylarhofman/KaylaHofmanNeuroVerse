@@ -2,9 +2,9 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { useGetAssessment, getGetAssessmentQueryKey, useCompleteAssessment, getGetAssessmentReportQueryKey, getListAssessmentsQueryKey, getGetDashboardSummaryQueryKey } from "@workspace/api-client-react";
 import { Link, useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle2, Circle, ArrowRight, Activity, Mic, Footprints, MousePointerClick, Brain, Dna } from "lucide-react";
+import { CheckCircle2, Circle, ArrowRight, Mic, Footprints, MousePointerClick, Brain, Dna, AlertCircle, ChevronRight } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function AssessmentOverview() {
@@ -48,6 +48,7 @@ export default function AssessmentOverview() {
   ];
 
   const completedSteps = assessment.stepsCompleted || [];
+  const doneCount = completedSteps.length;
   const allCompleted = steps.every(s => completedSteps.includes(s.id));
 
   const handleComplete = () => {
@@ -66,31 +67,35 @@ export default function AssessmentOverview() {
       <div className="max-w-3xl mx-auto space-y-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Assessment Overview</h1>
-          <p className="text-muted-foreground mt-1">Complete all 5 modules to receive your report.</p>
+          <p className="text-muted-foreground mt-1">
+            {doneCount < 5
+              ? `Complete all 5 modules to receive your report. (${doneCount}/5 done)`
+              : "All modules complete — generate your report below."}
+          </p>
         </div>
 
         <div className="space-y-4">
-          {steps.map((step, idx) => {
+          {steps.map((step) => {
             const isCompleted = completedSteps.includes(step.id);
             const Icon = step.icon;
-            
+
             return (
-              <Card key={step.id} className={`transition-colors ${isCompleted ? 'bg-muted/30' : ''}`}>
+              <Card key={step.id} className={`transition-colors ${isCompleted ? 'bg-muted/30 border-primary/20' : ''}`}>
                 <CardContent className="p-6 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <div className={`p-3 rounded-full ${isCompleted ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'}`}>
-                      <Icon className="w-6 h-6" />
+                      {isCompleted ? <CheckCircle2 className="w-6 h-6" /> : <Icon className="w-6 h-6" />}
                     </div>
                     <div>
                       <h3 className="font-semibold text-lg flex items-center gap-2">
                         {step.title}
-                        {isCompleted && <CheckCircle2 className="w-4 h-4 text-primary" />}
+                        {isCompleted && <span className="text-xs font-normal text-primary bg-primary/10 px-2 py-0.5 rounded-full">Saved ✓</span>}
                       </h3>
                       <p className="text-sm text-muted-foreground">{step.desc}</p>
                     </div>
                   </div>
-                  
-                  <Button asChild variant={isCompleted ? "outline" : "default"}>
+
+                  <Button asChild variant={isCompleted ? "outline" : "default"} size="sm">
                     <Link href={step.path}>
                       {isCompleted ? 'Review' : 'Start'} <ArrowRight className="w-4 h-4 ml-2" />
                     </Link>
@@ -101,13 +106,36 @@ export default function AssessmentOverview() {
           })}
         </div>
 
-        {allCompleted && (
-          <div className="bg-primary/10 border border-primary/20 rounded-xl p-6 text-center space-y-4 mt-8">
-            <h3 className="text-xl font-semibold text-primary">All modules completed</h3>
-            <p className="text-primary/80">You are ready to generate your comprehensive assessment report.</p>
-            <Button size="lg" onClick={handleComplete} disabled={completeAssessment.isPending}>
-              {completeAssessment.isPending ? "Generating..." : "Generate Report"}
+        {allCompleted ? (
+          <div className="bg-primary text-primary-foreground rounded-2xl p-8 text-center space-y-4 shadow-lg">
+            <div className="flex justify-center">
+              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
+                <CheckCircle2 className="w-8 h-8" />
+              </div>
+            </div>
+            <h3 className="text-2xl font-bold">All 5 Modules Complete!</h3>
+            <p className="text-primary-foreground/80 max-w-sm mx-auto">
+              Your results are saved. Click below to generate your full neurological health report.
+            </p>
+            <Button
+              size="lg"
+              onClick={handleComplete}
+              disabled={completeAssessment.isPending}
+              className="bg-white text-primary hover:bg-white/90 font-bold px-10 mt-2"
+            >
+              {completeAssessment.isPending ? "Generating Report..." : "Generate My Report"}
+              <ChevronRight className="w-5 h-5 ml-1" />
             </Button>
+            {completeAssessment.isError && (
+              <div className="flex items-center justify-center gap-2 text-sm bg-white/10 border border-white/20 rounded-lg px-4 py-3 mt-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                Failed to generate report. Please try again.
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="bg-muted/50 border border-dashed rounded-2xl p-6 text-center text-muted-foreground">
+            <p className="text-sm">{5 - doneCount} module{5 - doneCount !== 1 ? 's' : ''} remaining — complete all to unlock your report.</p>
           </div>
         )}
       </div>
