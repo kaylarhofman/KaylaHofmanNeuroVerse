@@ -6,11 +6,9 @@ import { requireAuth, type AuthRequest } from "../middlewares/requireAuth";
 const router = Router();
 
 async function getOrCreateUser(clerkId: string) {
-  let user = await db.query.usersTable.findFirst({ where: eq(usersTable.clerkId, clerkId) });
-  if (!user) {
-    const [created] = await db.insert(usersTable).values({ clerkId }).returning();
-    user = created;
-  }
+  await db.insert(usersTable).values({ clerkId }).onConflictDoNothing();
+  const user = await db.query.usersTable.findFirst({ where: eq(usersTable.clerkId, clerkId) });
+  if (!user) throw new Error(`User not found after upsert: ${clerkId}`);
   return user;
 }
 
