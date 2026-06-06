@@ -1,0 +1,3 @@
+- [Express 5 params type](express5-params.md) — req.params.id is `string | string[]`; always use a parseId() helper
+- [Drizzle lib stale types](drizzle-lib-stale.md) — after any lib/db schema change, run `pnpm run typecheck:libs` before leaf typechecks
+- [Shared route helpers](shared-route-helpers.md) — getOrCreateUser and getStepsCompleted live in routes/dashboard.ts and are exported for use in assessments.ts

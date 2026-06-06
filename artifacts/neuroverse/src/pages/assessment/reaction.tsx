@@ -1,0 +1,156 @@
+import { AppLayout } from "@/components/layout/AppLayout";
+import { useSaveReactionResult, getGetAssessmentQueryKey } from "@workspace/api-client-react";
+import { useLocation, useParams } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useRef, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft } from "lucide-react";
+
+type TestState = 'idle' | 'waiting' | 'ready' | 'finished';
+
+export default function AssessmentReaction() {
+  const { id } = useParams();
+  const assessmentId = parseInt(id || "0");
+  const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
+
+  const [testState, setTestState] = useState<TestState>('idle');
+  const [trial, setTrial] = useState(0);
+  const [results, setResults] = useState<number[]>([]);
+  
+  const startTimeRef = useRef<number>(0);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const saveResult = useSaveReactionResult();
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  const startTrial = () => {
+    setTestState('waiting');
+    const delay = Math.random() * 3000 + 1000; // 1-4 seconds
+    timeoutRef.current = setTimeout(() => {
+      setTestState('ready');
+      startTimeRef.current = Date.now();
+    }, delay);
+  };
+
+  const handleTargetClick = () => {
+    if (testState === 'waiting') {
+      // Clicked too early
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      alert("Too early! Wait for the color to change.");
+      setTestState('idle');
+      return;
+    }
+
+    if (testState === 'ready') {
+      const rt = Date.now() - startTimeRef.current;
+      const newResults = [...results, rt];
+      setResults(newResults);
+      
+      if (newResults.length < 3) {
+        setTestState('idle');
+        setTrial(newResults.length);
+      } else {
+        setTestState('finished');
+      }
+    }
+  };
+
+  const handleSubmit = () => {
+    if (results.length < 3) return;
+    saveResult.mutate({
+      id: assessmentId,
+      data: {
+        test1Ms: results[0],
+        test2Ms: results[1],
+        test3Ms: results[2]
+      }
+    }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getGetAssessmentQueryKey(assessmentId) });
+        setLocation(`/assessment/${assessmentId}`);
+      }
+    });
+  };
+
+  return (
+    <AppLayout>
+      <div className="max-w-2xl mx-auto space-y-8">
+        <Button variant="ghost" onClick={() => setLocation(`/assessment/${assessmentId}`)} className="-ml-4">
+          <ArrowLeft className="w-4 h-4 mr-2" /> Back to Overview
+        </Button>
+
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Reaction Time</h1>
+          <p className="text-muted-foreground mt-1">Test your visual reflex speed.</p>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Test {Math.min(trial + 1, 3)} of 3</CardTitle>
+            <CardDescription>
+              Click the large box as soon as it turns vibrant teal. If you click too early, the trial will reset.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            
+            {testState === 'finished' ? (
+              <div className="text-center py-8 space-y-6">
+                <h3 className="text-xl font-semibold text-primary">Test Complete</h3>
+                <div className="grid grid-cols-3 gap-4">
+                  {results.map((rt, i) => (
+                    <div key={i} className="bg-muted p-4 rounded-lg">
+                      <div className="text-sm text-muted-foreground mb-1">Trial {i + 1}</div>
+                      <div className="text-2xl font-mono">{rt} <span className="text-sm">ms</span></div>
+                    </div>
+                  ))}
+                </div>
+                <div className="pt-4 border-t">
+                  <div className="text-sm text-muted-foreground mb-1">Average</div>
+                  <div className="text-3xl font-mono font-bold">
+                    {Math.round(results.reduce((a, b) => a + b, 0) / 3)} <span className="text-xl">ms</span>
+                  </div>
+                </div>
+                <Button onClick={handleSubmit} disabled={saveResult.isPending} size="lg" className="w-full">
+                  {saveResult.isPending ? "Saving..." : "Save & Continue"}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-6">
+                <button
+                  onMouseDown={handleTargetClick}
+                  disabled={testState === 'idle'}
+                  className={`w-full aspect-video max-w-sm rounded-xl border-4 transition-colors focus:outline-none select-none
+                    ${testState === 'idle' ? 'border-border bg-muted/50 cursor-default' : 
+                      testState === 'waiting' ? 'border-amber-400 bg-amber-100 cursor-pointer' : 
+                      'border-primary bg-primary cursor-pointer'}`}
+                >
+                  {testState === 'idle' && <span className="text-muted-foreground font-medium">Click Start to begin</span>}
+                  {testState === 'waiting' && <span className="text-amber-700 font-medium">Wait for green...</span>}
+                  {testState === 'ready' && <span className="text-primary-foreground font-bold text-2xl">CLICK NOW!</span>}
+                </button>
+
+                {testState === 'idle' && (
+                  <Button onClick={startTrial} size="lg" className="w-full max-w-sm">
+                    Start Trial {trial + 1}
+                  </Button>
+                )}
+                {results.length > 0 && testState === 'idle' && (
+                  <div className="text-sm text-muted-foreground">
+                    Previous trial: {results[results.length - 1]}ms
+                  </div>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </AppLayout>
+  );
+}

@@ -1,22 +1,27 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: NeuroVerse API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User profile operations
+  - name: assessments
+    description: Neurological assessment operations
+  - name: dashboard
+    description: Dashboard and summary operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +29,292 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /users/me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+    put:
+      operationId: updateMe
+      tags: [users]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /assessments:
+    get:
+      operationId: listAssessments
+      tags: [assessments]
+      summary: List all assessments for the current user
+      responses:
+        "200":
+          description: List of assessments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assessment"
+    post:
+      operationId: createAssessment
+      tags: [assessments]
+      summary: Create a new assessment session
+      responses:
+        "201":
+          description: Created assessment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assessment"
+
+  /assessments/{id}:
+    get:
+      operationId: getAssessment
+      tags: [assessments]
+      summary: Get assessment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Assessment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentDetail"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteAssessment
+      tags: [assessments]
+      summary: Delete an assessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /assessments/{id}/voice:
+    put:
+      operationId: saveVoiceResult
+      tags: [assessments]
+      summary: Save voice and speech test result
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoiceResultInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceResult"
+
+  /assessments/{id}/mobility:
+    put:
+      operationId: saveMobilityResult
+      tags: [assessments]
+      summary: Save mobility and gait test result
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MobilityResultInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobilityResult"
+
+  /assessments/{id}/reaction:
+    put:
+      operationId: saveReactionResult
+      tags: [assessments]
+      summary: Save reaction time test results
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReactionResultInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReactionResult"
+
+  /assessments/{id}/memory:
+    put:
+      operationId: saveMemoryResult
+      tags: [assessments]
+      summary: Save memory recall test result
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemoryResultInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemoryResult"
+
+  /assessments/{id}/genetic:
+    put:
+      operationId: saveGeneticFactors
+      tags: [assessments]
+      summary: Save genetic risk factor questionnaire
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeneticFactorsInput"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneticFactors"
+
+  /assessments/{id}/complete:
+    post:
+      operationId: completeAssessment
+      tags: [assessments]
+      summary: Complete assessment and generate report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Completed assessment with report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentReport"
+
+  /assessments/{id}/report:
+    get:
+      operationId: getAssessmentReport
+      tags: [assessments]
+      summary: Get the report for a completed assessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentReport"
+        "404":
+          description: Not found
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent:
+    get:
+      operationId: getRecentAssessments
+      tags: [dashboard]
+      summary: Get recent assessments with status
+      responses:
+        "200":
+          description: Recent assessments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assessment"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +325,404 @@ components:
       required:
         - status
 
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        clerkId:
+          type: string
+        name:
+          type: ["string", "null"]
+        age:
+          type: ["integer", "null"]
+        email:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - clerkId
+        - createdAt
+
+    UserInput:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+        email:
+          type: string
+
+    Assessment:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        status:
+          type: string
+          enum: [in_progress, completed]
+        riskLevel:
+          type: ["string", "null"]
+          enum: [low, moderate, high, null]
+        overallScore:
+          type: ["number", "null"]
+        completedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        stepsCompleted:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - userId
+        - status
+        - createdAt
+        - stepsCompleted
+
+    AssessmentDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        status:
+          type: string
+          enum: [in_progress, completed]
+        riskLevel:
+          type: ["string", "null"]
+          enum: [low, moderate, high, null]
+        overallScore:
+          type: ["number", "null"]
+        completedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        stepsCompleted:
+          type: array
+          items:
+            type: string
+        voiceResult:
+          $ref: "#/components/schemas/VoiceResult"
+        mobilityResult:
+          $ref: "#/components/schemas/MobilityResult"
+        reactionResult:
+          $ref: "#/components/schemas/ReactionResult"
+        memoryResult:
+          $ref: "#/components/schemas/MemoryResult"
+        geneticFactors:
+          $ref: "#/components/schemas/GeneticFactors"
+      required:
+        - id
+        - userId
+        - status
+        - createdAt
+        - stepsCompleted
+
+    VoiceResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        assessmentId:
+          type: integer
+        passageText:
+          type: string
+        clarityScore:
+          type: number
+        toneScore:
+          type: number
+        overallScore:
+          type: number
+        analysisNotes:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - assessmentId
+        - clarityScore
+        - toneScore
+        - overallScore
+        - analysisNotes
+        - createdAt
+
+    VoiceResultInput:
+      type: object
+      properties:
+        passageText:
+          type: string
+        clarityScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        toneScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        selfRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+      required:
+        - clarityScore
+        - toneScore
+
+    MobilityResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        assessmentId:
+          type: integer
+        gaitScore:
+          type: number
+        balanceScore:
+          type: number
+        coordinationScore:
+          type: number
+        overallScore:
+          type: number
+        notes:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - assessmentId
+        - gaitScore
+        - balanceScore
+        - coordinationScore
+        - overallScore
+        - createdAt
+
+    MobilityResultInput:
+      type: object
+      properties:
+        gaitScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        balanceScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        coordinationScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        notes:
+          type: string
+      required:
+        - gaitScore
+        - balanceScore
+        - coordinationScore
+
+    ReactionResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        assessmentId:
+          type: integer
+        test1Ms:
+          type: integer
+        test2Ms:
+          type: integer
+        test3Ms:
+          type: integer
+        averageMs:
+          type: integer
+        overallScore:
+          type: number
+        createdAt:
+          type: string
+      required:
+        - id
+        - assessmentId
+        - test1Ms
+        - test2Ms
+        - test3Ms
+        - averageMs
+        - overallScore
+        - createdAt
+
+    ReactionResultInput:
+      type: object
+      properties:
+        test1Ms:
+          type: integer
+        test2Ms:
+          type: integer
+        test3Ms:
+          type: integer
+      required:
+        - test1Ms
+        - test2Ms
+        - test3Ms
+
+    MemoryResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        assessmentId:
+          type: integer
+        score:
+          type: integer
+        totalQuestions:
+          type: integer
+        overallScore:
+          type: number
+        sequenceLength:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - assessmentId
+        - score
+        - totalQuestions
+        - overallScore
+        - sequenceLength
+        - createdAt
+
+    MemoryResultInput:
+      type: object
+      properties:
+        score:
+          type: integer
+        totalQuestions:
+          type: integer
+        sequenceLength:
+          type: integer
+      required:
+        - score
+        - totalQuestions
+        - sequenceLength
+
+    GeneticFactors:
+      type: object
+      properties:
+        id:
+          type: integer
+        assessmentId:
+          type: integer
+        familyHistoryAls:
+          type: boolean
+        familyHistoryParkinsons:
+          type: boolean
+        familyHistoryAlzheimers:
+          type: boolean
+        familyHistoryMs:
+          type: boolean
+        familyHistoryOther:
+          type: ["string", "null"]
+        knownGeneticMarkers:
+          type: ["string", "null"]
+        headInjuryHistory:
+          type: boolean
+        riskScore:
+          type: number
+        createdAt:
+          type: string
+      required:
+        - id
+        - assessmentId
+        - familyHistoryAls
+        - familyHistoryParkinsons
+        - familyHistoryAlzheimers
+        - familyHistoryMs
+        - headInjuryHistory
+        - riskScore
+        - createdAt
+
+    GeneticFactorsInput:
+      type: object
+      properties:
+        familyHistoryAls:
+          type: boolean
+        familyHistoryParkinsons:
+          type: boolean
+        familyHistoryAlzheimers:
+          type: boolean
+        familyHistoryMs:
+          type: boolean
+        familyHistoryOther:
+          type: string
+        knownGeneticMarkers:
+          type: string
+        headInjuryHistory:
+          type: boolean
+      required:
+        - familyHistoryAls
+        - familyHistoryParkinsons
+        - familyHistoryAlzheimers
+        - familyHistoryMs
+        - headInjuryHistory
+
+    AssessmentReport:
+      type: object
+      properties:
+        id:
+          type: integer
+        assessmentId:
+          type: integer
+        overallScore:
+          type: number
+        riskLevel:
+          type: string
+          enum: [low, moderate, high]
+        voiceScore:
+          type: ["number", "null"]
+        mobilityScore:
+          type: ["number", "null"]
+        reactionScore:
+          type: ["number", "null"]
+        memoryScore:
+          type: ["number", "null"]
+        geneticRiskScore:
+          type: ["number", "null"]
+        recommendations:
+          type: array
+          items:
+            type: string
+        summary:
+          type: string
+        generatedAt:
+          type: string
+      required:
+        - id
+        - assessmentId
+        - overallScore
+        - riskLevel
+        - recommendations
+        - summary
+        - generatedAt
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalAssessments:
+          type: integer
+        completedAssessments:
+          type: integer
+        averageRiskScore:
+          type: ["number", "null"]
+        latestRiskLevel:
+          type: ["string", "null"]
+        riskTrend:
+          type: string
+          enum: [improving, stable, worsening, insufficient_data]
+        lastAssessmentDate:
+          type: ["string", "null"]
+      required:
+        - totalAssessments
+        - completedAssessments
+        - riskTrend

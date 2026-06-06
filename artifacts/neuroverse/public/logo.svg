@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <linearGradient id="neuralGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e" /> <!-- Teal 600 -->
+      <stop offset="100%" stop-color="#0369a1" /> <!-- Cyan 700 -->
+    </linearGradient>
+  </defs>
+  <path d="M100 20 C60 20 30 50 30 90 C30 115 45 135 60 150 C60 170 80 180 100 180 C120 180 140 170 140 150 C155 135 170 115 170 90 C170 50 140 20 100 20 Z" fill="none" stroke="url(#neuralGrad)" stroke-width="8" />
+  
+  <!-- Neural nodes and connections -->
+  <circle cx="100" cy="50" r="8" fill="#0f766e" />
+  <circle cx="65" cy="80" r="6" fill="#0369a1" />
+  <circle cx="135" cy="80" r="6" fill="#0369a1" />
+  <circle cx="80" cy="120" r="7" fill="#0f766e" />
+  <circle cx="120" cy="120" r="7" fill="#0f766e" />
+  <circle cx="100" cy="150" r="5" fill="#0369a1" />
+
+  <path d="M100 50 L65 80 M100 50 L135 80 M65 80 L80 120 M135 80 L120 120 M80 120 L100 150 M120 120 L100 150 M100 50 L100 150 M65 80 L135 80 M80 120 L120 120" fill="none" stroke="url(#neuralGrad)" stroke-width="3" opacity="0.6" />
+</svg>
