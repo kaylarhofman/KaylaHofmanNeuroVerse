@@ -28,11 +28,11 @@ function NavBar() {
         </div>
 
         <nav className="hidden md:flex items-center gap-6">
-          <a href="#about" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">About</a>
+          <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">About</a>
           <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">How It Works</a>
           <a href="#assessments" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Assessments</a>
-          <a href="#about" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Our Story</a>
-          <a href="#features" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Vision</a>
+          <a href="#our-story" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Our Story</a>
+          <a href="#vision" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Vision</a>
           {isSignedIn ? (
             <Link href="/dashboard" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-teal/90 transition-all shadow-sm">
               Go to Dashboard
@@ -51,11 +51,11 @@ function NavBar() {
 
       {menuOpen && (
         <div className="md:hidden bg-white border-t border-teal/10 px-6 py-4 flex flex-col gap-4">
-          <a href="#about" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>About</a>
+          <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>About</a>
           <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>How It Works</a>
           <a href="#assessments" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Assessments</a>
-          <a href="#about" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Our Story</a>
-          <a href="#features" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Vision</a>
+          <a href="#our-story" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Our Story</a>
+          <a href="#vision" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Vision</a>
           {isSignedIn ? (
             <Link href="/dashboard" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold w-fit" onClick={() => setMenuOpen(false)}>
               Go to Dashboard
@@ -327,7 +327,7 @@ function FeaturesSection() {
           </div>
         </div>
 
-        <div className="text-center mb-12">
+        <div id="vision" className="text-center mb-12">
           <h2 className="font-playfair text-4xl font-bold text-gray-900 mb-4">Platform Features</h2>
           <p className="text-gray-600 text-lg max-w-xl mx-auto">
             NeuroVerse doesn't just give you data — it gives you a clear picture of your neurological health and tools to act on it.
@@ -358,7 +358,7 @@ function FeaturesSection() {
 
 function AboutSection() {
   return (
-    <section id="about" className="py-24 bg-white">
+    <section id="our-story" className="py-24 bg-white">
       <div className="max-w-6xl mx-auto px-6">
         <div className="grid md:grid-cols-2 gap-16 items-center">
           {/* Left: visual card */}
