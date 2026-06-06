@@ -5,9 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Mic, AlertCircle, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Mic, MicOff, AlertCircle, CheckCircle2, RotateCcw, Loader2 } from "lucide-react";
+import { computeVoiceScores, type RecordingSnapshot } from "@/lib/voiceAnalysis";
+
+const FFT_SIZE = 2048;
+const SNAPSHOT_INTERVAL_MS = 80;
+const PASSAGE = "The quick brown fox jumps over the lazy dog. She sells seashells by the seashore. Peter Piper picked a peck of pickled peppers.";
+
+type RecordState = "idle" | "recording" | "analyzing" | "done";
 
 export default function AssessmentVoice() {
   const { id } = useParams();
@@ -20,6 +27,18 @@ export default function AssessmentVoice() {
   const [selfRating, setSelfRating] = useState(3);
   const [populated, setPopulated] = useState(false);
 
+  const [recordState, setRecordState] = useState<RecordState>("idle");
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
+  const [analyzeError, setAnalyzeError] = useState<string | null>(null);
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const snapshotsRef = useRef<RecordingSnapshot[]>([]);
+  const snapshotIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const sampleRateRef = useRef<number>(44100);
+
   const { data: assessment } = useGetAssessment(assessmentId, {
     query: { enabled: !!assessmentId, queryKey: getGetAssessmentQueryKey(assessmentId) }
   });
@@ -29,10 +48,116 @@ export default function AssessmentVoice() {
       setClarityScore([assessment.voiceResult.clarityScore]);
       setToneScore([assessment.voiceResult.toneScore]);
       setPopulated(true);
+      setRecordState("done");
     }
   }, [assessment, populated]);
 
+  useEffect(() => {
+    return () => {
+      cleanupAudio();
+    };
+  }, []);
+
   const saveResult = useSaveVoiceResult();
+  const alreadySaved = !!assessment?.voiceResult;
+
+  function cleanupAudio() {
+    if (snapshotIntervalRef.current) clearInterval(snapshotIntervalRef.current);
+    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    if (audioContextRef.current) {
+      audioContextRef.current.close().catch(() => {});
+      audioContextRef.current = null;
+    }
+    analyserRef.current = null;
+  }
+
+  async function startRecording() {
+    setAnalyzeError(null);
+    snapshotsRef.current = [];
+    setRecordingSeconds(0);
+
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    } catch {
+      setAnalyzeError("Microphone access was denied. Please allow microphone access in your browser and try again.");
+      return;
+    }
+
+    const audioCtx = new AudioContext();
+    audioContextRef.current = audioCtx;
+    sampleRateRef.current = audioCtx.sampleRate;
+
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = FFT_SIZE;
+    analyser.smoothingTimeConstant = 0.6;
+    analyserRef.current = analyser;
+
+    const source = audioCtx.createMediaStreamSource(stream);
+    source.connect(analyser);
+
+    const bufferLength = analyser.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+
+    snapshotIntervalRef.current = setInterval(() => {
+      if (!analyserRef.current) return;
+      analyserRef.current.getByteFrequencyData(dataArray);
+      snapshotsRef.current.push({
+        frequencyData: Array.from(dataArray).map(v => v / 255),
+      });
+    }, SNAPSHOT_INTERVAL_MS);
+
+    timerIntervalRef.current = setInterval(() => {
+      setRecordingSeconds(s => s + 1);
+    }, 1000);
+
+    const recorder = new MediaRecorder(stream);
+    mediaRecorderRef.current = recorder;
+
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      cleanupAudio();
+      runAnalysis();
+    };
+
+    recorder.start();
+    setRecordState("recording");
+  }
+
+  function stopRecording() {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
+      mediaRecorderRef.current.stop();
+      setRecordState("analyzing");
+    }
+  }
+
+  function runAnalysis() {
+    const snapshots = snapshotsRef.current;
+    if (snapshots.length < 5) {
+      setAnalyzeError("Recording was too short. Please record at least 3 seconds.");
+      setRecordState("idle");
+      return;
+    }
+
+    try {
+      const scores = computeVoiceScores(snapshots, sampleRateRef.current, FFT_SIZE);
+      setClarityScore([scores.clarityScore]);
+      setToneScore([scores.toneScore]);
+      setRecordState("done");
+    } catch {
+      setAnalyzeError("Analysis failed. Please try recording again.");
+      setRecordState("idle");
+    }
+  }
+
+  function resetRecording() {
+    cleanupAudio();
+    setRecordState("idle");
+    setRecordingSeconds(0);
+    setAnalyzeError(null);
+    setClarityScore([50]);
+    setToneScore([50]);
+  }
 
   const handleSubmit = () => {
     saveResult.mutate({
@@ -41,7 +166,7 @@ export default function AssessmentVoice() {
         clarityScore: clarityScore[0],
         toneScore: toneScore[0],
         selfRating,
-        passageText: "The quick brown fox jumps over the lazy dog."
+        passageText: PASSAGE,
       }
     }, {
       onSuccess: () => {
@@ -51,7 +176,7 @@ export default function AssessmentVoice() {
     });
   };
 
-  const alreadySaved = !!assessment?.voiceResult;
+  const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
   return (
     <AppLayout>
@@ -62,8 +187,13 @@ export default function AssessmentVoice() {
 
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-3xl font-bold font-playfair" style={{ background: "linear-gradient(to right, #4DB8AF, #E8A0B4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Voice & Speech</h1>
-            <p className="text-muted-foreground mt-1">Read the passage below aloud at your normal speaking volume and pace.</p>
+            <h1
+              className="text-3xl font-bold font-playfair"
+              style={{ background: "linear-gradient(to right, #4DB8AF, #E8A0B4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}
+            >
+              Voice & Speech
+            </h1>
+            <p className="text-muted-foreground mt-1">Read the passage aloud, then record yourself. AI analysis will score your clarity and tone.</p>
           </div>
           {alreadySaved && (
             <span className="flex items-center gap-1.5 text-sm text-green-600 bg-green-50 border border-green-200 px-3 py-1 rounded-full shrink-0">
@@ -72,22 +202,93 @@ export default function AssessmentVoice() {
           )}
         </div>
 
+        {/* Passage */}
         <Card>
           <CardHeader>
             <CardTitle>Reading Passage</CardTitle>
-            <CardDescription>Read this text clearly and naturally.</CardDescription>
+            <CardDescription>Read this text clearly and at a natural pace — then record yourself below.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="bg-muted p-6 rounded-lg text-lg text-center font-serif leading-relaxed italic border">
-              "The quick brown fox jumps over the lazy dog."
+            <div className="bg-muted p-6 rounded-lg text-base font-serif leading-relaxed border">
+              "{PASSAGE}"
             </div>
           </CardContent>
         </Card>
 
+        {/* Recording */}
         <Card>
           <CardHeader>
-            <CardTitle>Self-Evaluation</CardTitle>
-            <CardDescription>Rate your vocal performance today.</CardDescription>
+            <CardTitle>Voice Recording</CardTitle>
+            <CardDescription>Record yourself reading the passage. The app will automatically analyze your vocal clarity and tone stability.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            {recordState === "idle" && (
+              <div className="flex flex-col items-center gap-4 py-4">
+                <div className="w-20 h-20 rounded-full bg-teal/10 flex items-center justify-center">
+                  <Mic className="w-9 h-9 text-teal" />
+                </div>
+                <p className="text-sm text-muted-foreground text-center">Click below to start recording. Allow microphone access when prompted.</p>
+                <Button onClick={startRecording} className="gap-2 px-8">
+                  <Mic className="w-4 h-4" /> Start Recording
+                </Button>
+              </div>
+            )}
+
+            {recordState === "recording" && (
+              <div className="flex flex-col items-center gap-4 py-4">
+                <div className="relative w-20 h-20">
+                  <div className="absolute inset-0 rounded-full bg-red-100 animate-ping opacity-60" />
+                  <div className="relative w-20 h-20 rounded-full bg-red-500 flex items-center justify-center">
+                    <Mic className="w-9 h-9 text-white" />
+                  </div>
+                </div>
+                <div className="text-2xl font-mono font-semibold text-red-500">
+                  {formatTime(recordingSeconds)}
+                </div>
+                <p className="text-sm text-muted-foreground">Recording… read the passage clearly.</p>
+                <Button variant="destructive" onClick={stopRecording} className="gap-2 px-8">
+                  <MicOff className="w-4 h-4" /> Stop Recording
+                </Button>
+              </div>
+            )}
+
+            {recordState === "analyzing" && (
+              <div className="flex flex-col items-center gap-4 py-6">
+                <Loader2 className="w-10 h-10 text-teal animate-spin" />
+                <p className="text-sm text-muted-foreground">Analyzing your voice…</p>
+              </div>
+            )}
+
+            {recordState === "done" && (
+              <div className="flex items-center justify-between bg-teal/5 border border-teal/20 rounded-lg px-4 py-3">
+                <div className="flex items-center gap-2 text-sm text-teal font-medium">
+                  <CheckCircle2 className="w-4 h-4" />
+                  Analysis complete — scores applied below
+                </div>
+                <Button variant="ghost" size="sm" onClick={resetRecording} className="gap-1.5 text-muted-foreground hover:text-foreground">
+                  <RotateCcw className="w-3.5 h-3.5" /> Re-record
+                </Button>
+              </div>
+            )}
+
+            {analyzeError && (
+              <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-4 py-3">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                {analyzeError}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Scores */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Analysis Results</CardTitle>
+            <CardDescription>
+              {recordState === "done"
+                ? "Scores auto-populated from your recording. You can fine-tune them before saving."
+                : "Scores will appear here after you record yourself."}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-8">
             <div className="space-y-4">
@@ -95,12 +296,7 @@ export default function AssessmentVoice() {
                 <Label>Vocal Clarity</Label>
                 <span className="text-sm text-muted-foreground">{clarityScore[0]} / 100</span>
               </div>
-              <Slider
-                value={clarityScore}
-                onValueChange={setClarityScore}
-                max={100}
-                step={1}
-              />
+              <Slider value={clarityScore} onValueChange={setClarityScore} max={100} step={1} />
               <p className="text-xs text-muted-foreground">0 = Very slurred or muffled, 100 = Perfectly clear</p>
             </div>
 
@@ -109,12 +305,7 @@ export default function AssessmentVoice() {
                 <Label>Tone Stability</Label>
                 <span className="text-sm text-muted-foreground">{toneScore[0]} / 100</span>
               </div>
-              <Slider
-                value={toneScore}
-                onValueChange={setToneScore}
-                max={100}
-                step={1}
-              />
+              <Slider value={toneScore} onValueChange={setToneScore} max={100} step={1} />
               <p className="text-xs text-muted-foreground">0 = Very shaky or weak, 100 = Strong and stable</p>
             </div>
 
@@ -126,7 +317,7 @@ export default function AssessmentVoice() {
                     key={star}
                     type="button"
                     onClick={() => setSelfRating(star)}
-                    className={`p-2 rounded-md border ${selfRating >= star ? 'bg-primary text-primary-foreground border-primary' : 'bg-background hover:bg-muted'}`}
+                    className={`p-2 rounded-md border ${selfRating >= star ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-muted"}`}
                   >
                     ★
                   </button>
@@ -135,8 +326,12 @@ export default function AssessmentVoice() {
             </div>
 
             <div className="space-y-3">
-              <Button onClick={handleSubmit} disabled={saveResult.isPending} className="w-full">
-                {saveResult.isPending ? "Saving..." : alreadySaved ? "Update & Continue" : "Save & Continue"}
+              <Button
+                onClick={handleSubmit}
+                disabled={saveResult.isPending || recordState === "recording" || recordState === "analyzing"}
+                className="w-full"
+              >
+                {saveResult.isPending ? "Saving…" : alreadySaved ? "Update & Continue" : "Save & Continue"}
               </Button>
               {saveResult.isError && (
                 <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-4 py-3">
