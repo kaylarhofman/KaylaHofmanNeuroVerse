@@ -189,8 +189,8 @@ export default function AssessmentReport() {
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between mb-1">
                       <span className="text-sm font-medium">{name}</span>
-                      <span className="text-sm font-mono font-semibold" style={{ color: scoreColor(score) }}>
-                        {score !== null ? score.toFixed(1) : "—"}
+                      <span className="text-sm font-mono font-semibold" style={{ color: scoreColor(score ?? null) }}>
+                        {score != null ? score.toFixed(1) : "—"}
                       </span>
                     </div>
                     <div className="h-2 bg-muted rounded-full overflow-hidden">
