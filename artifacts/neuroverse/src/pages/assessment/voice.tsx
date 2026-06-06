@@ -62,7 +62,7 @@ export default function AssessmentVoice() {
 
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Voice & Speech</h1>
+            <h1 className="text-3xl font-bold font-playfair" style={{ background: "linear-gradient(to right, #4DB8AF, #E8A0B4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Voice & Speech</h1>
             <p className="text-muted-foreground mt-1">Read the passage below aloud at your normal speaking volume and pace.</p>
           </div>
           {alreadySaved && (

@@ -4,8 +4,11 @@ import { Link, useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle2, Circle, ArrowRight, Mic, Footprints, MousePointerClick, Brain, Dna, AlertCircle, ChevronRight } from "lucide-react";
+import { CheckCircle2, ArrowRight, Mic, Footprints, MousePointerClick, Brain, Dna, AlertCircle, Sparkles } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+
+const TEAL = "#4DB8AF";
+const PINK = "#E8A0B4";
 
 export default function AssessmentOverview() {
   const { id } = useParams();
@@ -25,7 +28,7 @@ export default function AssessmentOverview() {
         <div className="max-w-3xl mx-auto space-y-8">
           <Skeleton className="h-12 w-64" />
           <div className="space-y-4">
-            {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-24 w-full" />)}
+            {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
           </div>
         </div>
       </AppLayout>
@@ -34,17 +37,17 @@ export default function AssessmentOverview() {
 
   if (!assessment) return null;
 
-  if (assessment.status === 'completed') {
+  if (assessment.status === "completed") {
     setLocation(`/assessment/${assessmentId}/report`);
     return null;
   }
 
   const steps = [
-    { id: 'voice', title: 'Voice & Speech', desc: 'Read a short passage aloud to assess vocal clarity.', icon: Mic, path: `/assessment/${assessmentId}/voice` },
-    { id: 'mobility', title: 'Mobility & Gait', desc: 'Self-report your balance and movement coordination.', icon: Footprints, path: `/assessment/${assessmentId}/mobility` },
-    { id: 'reaction', title: 'Reaction Time', desc: 'A quick visual reflex test.', icon: MousePointerClick, path: `/assessment/${assessmentId}/reaction` },
-    { id: 'memory', title: 'Memory Recall', desc: 'Test your short-term sequence memory.', icon: Brain, path: `/assessment/${assessmentId}/memory` },
-    { id: 'genetic', title: 'Genetic Factors', desc: 'Update your family history and risk markers.', icon: Dna, path: `/assessment/${assessmentId}/genetic` }
+    { id: "voice",    title: "Voice & Speech",  desc: "Read a short passage aloud to assess vocal clarity.",       icon: Mic },
+    { id: "mobility", title: "Mobility & Gait",  desc: "Self-report your balance and movement coordination.",        icon: Footprints },
+    { id: "reaction", title: "Reaction Time",    desc: "A quick visual reflex test — 3 rounds.",                    icon: MousePointerClick },
+    { id: "memory",   title: "Memory Recall",    desc: "Test your short-term sequence memory — 3 rounds.",          icon: Brain },
+    { id: "genetic",  title: "Genetic Factors",  desc: "Update your family history and neurological risk markers.", icon: Dna },
   ];
 
   const completedSteps = assessment.stepsCompleted || [];
@@ -65,39 +68,100 @@ export default function AssessmentOverview() {
   return (
     <AppLayout>
       <div className="max-w-3xl mx-auto space-y-8">
+
+        {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Assessment Overview</h1>
+          <h1
+            className="text-4xl font-bold font-playfair"
+            style={{
+              background: `linear-gradient(to right, ${TEAL}, ${PINK})`,
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+            }}
+          >
+            Assessment Modules
+          </h1>
           <p className="text-muted-foreground mt-1">
             {doneCount < 5
-              ? `Complete all 5 modules to receive your report. (${doneCount}/5 done)`
+              ? `Complete all 5 modules to unlock your report. (${doneCount} / 5 done)`
               : "All modules complete — generate your report below."}
           </p>
         </div>
 
-        <div className="space-y-4">
-          {steps.map((step) => {
+        {/* Progress bar */}
+        <div className="space-y-2">
+          <div className="flex justify-between text-xs text-muted-foreground">
+            <span>Progress</span>
+            <span>{doneCount} / 5</span>
+          </div>
+          <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+            <div
+              className="h-full rounded-full transition-all duration-500"
+              style={{
+                width: `${(doneCount / 5) * 100}%`,
+                background: `linear-gradient(to right, ${TEAL}, ${PINK})`,
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Step cards */}
+        <div className="space-y-3">
+          {steps.map((step, idx) => {
             const isCompleted = completedSteps.includes(step.id);
             const Icon = step.icon;
 
             return (
-              <Card key={step.id} className={`transition-colors ${isCompleted ? 'bg-muted/30 border-primary/20' : ''}`}>
-                <CardContent className="p-6 flex items-center justify-between gap-4">
+              <Card
+                key={step.id}
+                className="overflow-hidden border transition-all"
+                style={isCompleted ? { borderColor: `${TEAL}44` } : {}}
+              >
+                {isCompleted && (
+                  <div className="h-0.5" style={{ background: `linear-gradient(to right, ${TEAL}, ${PINK})` }} />
+                )}
+                <CardContent className="p-5 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className={`p-3 rounded-full ${isCompleted ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'}`}>
-                      {isCompleted ? <CheckCircle2 className="w-6 h-6" /> : <Icon className="w-6 h-6" />}
+                    {/* Step number / check */}
+                    <div
+                      className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 text-white font-bold"
+                      style={{
+                        background: isCompleted
+                          ? `linear-gradient(135deg, ${TEAL}, ${PINK})`
+                          : "hsl(var(--muted))",
+                        color: isCompleted ? "white" : "hsl(var(--muted-foreground))",
+                      }}
+                    >
+                      {isCompleted ? <CheckCircle2 className="w-6 h-6" /> : <Icon className="w-5 h-5" />}
                     </div>
+
                     <div>
-                      <h3 className="font-semibold text-lg flex items-center gap-2">
+                      <h3 className="font-semibold text-base flex items-center gap-2 font-playfair">
                         {step.title}
-                        {isCompleted && <span className="text-xs font-normal text-primary bg-primary/10 px-2 py-0.5 rounded-full">Saved ✓</span>}
+                        {isCompleted && (
+                          <span
+                            className="text-xs font-sans font-normal px-2 py-0.5 rounded-full text-white"
+                            style={{ background: `linear-gradient(to right, ${TEAL}, ${PINK})` }}
+                          >
+                            Saved ✓
+                          </span>
+                        )}
                       </h3>
-                      <p className="text-sm text-muted-foreground">{step.desc}</p>
+                      <p className="text-sm text-muted-foreground mt-0.5">{step.desc}</p>
                     </div>
                   </div>
 
-                  <Button asChild variant={isCompleted ? "outline" : "default"} size="sm">
-                    <Link href={step.path}>
-                      {isCompleted ? 'Review' : 'Start'} <ArrowRight className="w-4 h-4 ml-2" />
+                  <Button
+                    asChild
+                    size="sm"
+                    variant={isCompleted ? "outline" : "default"}
+                    className="shrink-0"
+                    style={!isCompleted ? { background: `linear-gradient(135deg, ${TEAL}, ${TEAL}cc)` } : {}}
+                  >
+                    <Link href={`/assessment/${assessmentId}/${step.id}`}>
+                      {isCompleted ? "Review" : "Start"}
+                      <ArrowRight className="w-4 h-4 ml-1.5" />
                     </Link>
                   </Button>
                 </CardContent>
@@ -106,36 +170,47 @@ export default function AssessmentOverview() {
           })}
         </div>
 
+        {/* Generate report CTA */}
         {allCompleted ? (
-          <div className="bg-primary text-primary-foreground rounded-2xl p-8 text-center space-y-4 shadow-lg">
+          <div
+            className="rounded-3xl p-8 text-center space-y-5 text-white shadow-xl"
+            style={{ background: `linear-gradient(135deg, ${TEAL} 0%, ${PINK} 100%)` }}
+          >
             <div className="flex justify-center">
-              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
-                <CheckCircle2 className="w-8 h-8" />
+              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                <Sparkles className="w-8 h-8" />
               </div>
             </div>
-            <h3 className="text-2xl font-bold">All 5 Modules Complete!</h3>
-            <p className="text-primary-foreground/80 max-w-sm mx-auto">
-              Your results are saved. Click below to generate your full neurological health report.
-            </p>
+            <div>
+              <h3 className="text-2xl font-bold font-playfair">All 5 Modules Complete!</h3>
+              <p className="text-white/80 max-w-sm mx-auto mt-2 text-sm">
+                Your results are saved. Generate your full neurological health report now.
+              </p>
+            </div>
             <Button
               size="lg"
               onClick={handleComplete}
               disabled={completeAssessment.isPending}
-              className="bg-white text-primary hover:bg-white/90 font-bold px-10 mt-2"
+              className="bg-white hover:bg-white/90 font-bold px-10 text-base"
+              style={{ color: TEAL }}
             >
-              {completeAssessment.isPending ? "Generating Report..." : "Generate My Report"}
-              <ChevronRight className="w-5 h-5 ml-1" />
+              {completeAssessment.isPending ? "Generating..." : "Generate My Report"}
             </Button>
             {completeAssessment.isError && (
-              <div className="flex items-center justify-center gap-2 text-sm bg-white/10 border border-white/20 rounded-lg px-4 py-3 mt-2">
+              <div className="flex items-center justify-center gap-2 text-sm bg-white/10 border border-white/20 rounded-xl px-4 py-3">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 Failed to generate report. Please try again.
               </div>
             )}
           </div>
         ) : (
-          <div className="bg-muted/50 border border-dashed rounded-2xl p-6 text-center text-muted-foreground">
-            <p className="text-sm">{5 - doneCount} module{5 - doneCount !== 1 ? 's' : ''} remaining — complete all to unlock your report.</p>
+          <div
+            className="rounded-2xl p-6 text-center"
+            style={{ background: `linear-gradient(135deg, ${TEAL}0a, ${PINK}0a)`, border: `1px dashed ${TEAL}55` }}
+          >
+            <p className="text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">{5 - doneCount} module{5 - doneCount !== 1 ? "s" : ""} remaining</span> — complete all to unlock your personalised report.
+            </p>
           </div>
         )}
       </div>

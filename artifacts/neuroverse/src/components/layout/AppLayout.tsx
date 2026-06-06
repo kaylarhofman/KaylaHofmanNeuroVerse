@@ -1,43 +1,73 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useClerk, useUser } from "@clerk/react";
-import { LogOut, User, Activity, FileText } from "lucide-react";
+import { LogOut, User, Activity } from "lucide-react";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { signOut } = useClerk();
   const { user } = useUser();
+  const [location] = useLocation();
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+  const navItems = [
+    { href: "/dashboard", label: "Dashboard", icon: Activity },
+    { href: "/profile", label: "Profile Settings", icon: User },
+  ];
 
   return (
     <div className="min-h-[100dvh] flex flex-col md:flex-row bg-background">
       {/* Sidebar */}
-      <aside className="w-full md:w-64 border-r bg-sidebar flex-shrink-0 flex flex-col">
+      <aside className="w-full md:w-64 border-r border-sidebar-border bg-sidebar flex-shrink-0 flex flex-col">
+        {/* Logo */}
         <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
-          <Link href="/dashboard" className="flex items-center gap-2 outline-none">
-            <img src={`${basePath}/logo.svg`} alt="NeuroVerse Logo" className="w-7 h-7" />
-            <span className="text-lg font-semibold tracking-tight text-sidebar-primary">NeuroVerse</span>
+          <Link href="/dashboard" className="flex items-center gap-2.5 outline-none">
+            <img src={`${basePath}/logo-main.png`} alt="NeuroVerse" className="h-9 w-auto" />
+            <span
+              className="text-lg font-semibold tracking-tight font-playfair"
+              style={{
+                background: "linear-gradient(to right, #4DB8AF, #E8A0B4)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+              }}
+            >
+              NeuroVerse
+            </span>
           </Link>
         </div>
-        
+
+        {/* Nav */}
         <nav className="flex-1 p-4 space-y-1">
-          <Link 
-            href="/dashboard" 
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent transition-colors font-medium text-sm"
-          >
-            <Activity className="w-4 h-4 text-sidebar-primary" />
-            Dashboard
-          </Link>
-          <Link 
-            href="/profile" 
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent transition-colors font-medium text-sm"
-          >
-            <User className="w-4 h-4 text-sidebar-primary" />
-            Profile Settings
-          </Link>
+          {navItems.map(({ href, label, icon: Icon }) => {
+            const active = location === href || location.startsWith(href + "/");
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all ${
+                  active
+                    ? "text-white shadow-sm"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent"
+                }`}
+                style={
+                  active
+                    ? { background: "linear-gradient(135deg, #4DB8AF, #7abfba)" }
+                    : {}
+                }
+              >
+                <Icon className="w-4 h-4" />
+                {label}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="p-4 border-t border-sidebar-border mt-auto">
-          <div className="flex items-center gap-3 px-3 mb-4">
-            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-medium text-sm shrink-0">
+        {/* User footer */}
+        <div className="p-4 border-t border-sidebar-border mt-auto space-y-3">
+          <div className="flex items-center gap-3 px-2">
+            <div
+              className="w-9 h-9 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0"
+              style={{ background: "linear-gradient(135deg, #4DB8AF, #E8A0B4)" }}
+            >
               {user?.firstName?.charAt(0) || user?.emailAddresses[0]?.emailAddress?.charAt(0) || "U"}
             </div>
             <div className="flex-1 min-w-0">
@@ -49,9 +79,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </p>
             </div>
           </div>
-          <button 
+          <button
             onClick={() => signOut({ redirectUrl: basePath || "/" })}
-            className="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sidebar-foreground hover:bg-sidebar-accent transition-colors font-medium text-sm text-left"
+            className="flex items-center gap-3 w-full px-3 py-2 rounded-xl text-sidebar-foreground hover:bg-sidebar-accent transition-colors font-medium text-sm text-left"
           >
             <LogOut className="w-4 h-4 text-muted-foreground" />
             Sign Out

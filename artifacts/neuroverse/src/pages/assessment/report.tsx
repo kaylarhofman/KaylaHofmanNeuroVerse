@@ -4,7 +4,6 @@ import { useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
 import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, ResponsiveContainer,
   BarChart, Bar, XAxis, YAxis, Tooltip, Cell
@@ -14,23 +13,20 @@ import {
   Brain, Dna, Download, Share2, LayoutDashboard
 } from "lucide-react";
 
-const riskColors = {
-  low: { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700", badge: "bg-emerald-100 text-emerald-800" },
-  moderate: { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-700", badge: "bg-amber-100 text-amber-800" },
-  high: { bg: "bg-red-50", border: "border-red-200", text: "text-red-700", badge: "bg-red-100 text-red-800" },
-};
+const TEAL = "#4DB8AF";
+const PINK = "#E8A0B4";
 
-const riskIcons = {
-  low: CheckCircle2,
-  moderate: Info,
-  high: AlertTriangle,
+const riskConfig = {
+  low:      { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700", label: "Low Risk",      icon: CheckCircle2 },
+  moderate: { bg: "bg-amber-50",   border: "border-amber-200",   text: "text-amber-700",   label: "Moderate Risk", icon: Info },
+  high:     { bg: "bg-red-50",     border: "border-red-200",     text: "text-red-700",     label: "Elevated Risk", icon: AlertTriangle },
 };
 
 function scoreColor(score: number | null): string {
   if (score === null) return "#94a3b8";
-  if (score >= 70) return "hsl(173, 80%, 30%)";
-  if (score >= 40) return "hsl(38, 92%, 50%)";
-  return "hsl(0, 70%, 50%)";
+  if (score >= 70) return TEAL;
+  if (score >= 40) return "#f59e0b";
+  return "#ef4444";
 }
 
 export default function AssessmentReport() {
@@ -63,35 +59,32 @@ export default function AssessmentReport() {
       <AppLayout>
         <div className="max-w-4xl mx-auto text-center py-24 space-y-4">
           <AlertTriangle className="w-12 h-12 text-muted-foreground mx-auto" />
-          <h2 className="text-xl font-semibold">Report not found</h2>
+          <h2 className="text-xl font-semibold font-playfair">Report not found</h2>
           <p className="text-muted-foreground">This assessment hasn't been completed yet.</p>
-          <Button onClick={() => setLocation(`/assessment/${assessmentId}`)}>
-            Return to Assessment
-          </Button>
+          <Button onClick={() => setLocation(`/assessment/${assessmentId}`)}>Return to Assessment</Button>
         </div>
       </AppLayout>
     );
   }
 
   const risk = report.riskLevel as "low" | "moderate" | "high";
-  const colors = riskColors[risk] || riskColors.moderate;
-  const RiskIcon = riskIcons[risk] || Info;
+  const cfg = riskConfig[risk] ?? riskConfig.moderate;
+  const RiskIcon = cfg.icon;
 
   const domainData = [
-    { name: "Voice", score: report.voiceScore, icon: Mic },
-    { name: "Mobility", score: report.mobilityScore, icon: Footprints },
-    { name: "Reaction", score: report.reactionScore, icon: MousePointerClick },
-    { name: "Memory", score: report.memoryScore, icon: Brain },
-    { name: "Genetic Risk", score: report.geneticRiskScore !== null ? (100 - (report.geneticRiskScore ?? 0)) : null, icon: Dna },
+    { name: "Voice",       score: report.voiceScore,    icon: Mic },
+    { name: "Mobility",    score: report.mobilityScore, icon: Footprints },
+    { name: "Reaction",    score: report.reactionScore, icon: MousePointerClick },
+    { name: "Memory",      score: report.memoryScore,   icon: Brain },
+    { name: "Genetic Risk",score: report.geneticRiskScore !== null ? (100 - (report.geneticRiskScore ?? 0)) : null, icon: Dna },
   ];
 
-  const radarData = domainData
-    .filter((d) => d.score !== null)
-    .map((d) => ({ subject: d.name, score: d.score as number, fullMark: 100 }));
-
-  const barData = domainData
-    .filter((d) => d.score !== null)
-    .map((d) => ({ name: d.name, score: d.score as number }));
+  const radarData = domainData.filter(d => d.score !== null).map(d => ({
+    subject: d.name, score: d.score as number, fullMark: 100
+  }));
+  const barData = domainData.filter(d => d.score !== null).map(d => ({
+    name: d.name, score: d.score as number
+  }));
 
   const handleExportCSV = () => {
     const rows = [
@@ -110,7 +103,6 @@ export default function AssessmentReport() {
       ["Recommendations"],
       ...((report.recommendations as string[]).map(r => [r])),
     ];
-
     const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -121,103 +113,107 @@ export default function AssessmentReport() {
     URL.revokeObjectURL(url);
   };
 
-  const handleExportPDF = () => {
-    window.print();
-  };
-
   const generatedDate = new Date(report.generatedAt).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
+    year: "numeric", month: "long", day: "numeric",
   });
 
   return (
     <AppLayout>
       <div className="max-w-4xl mx-auto space-y-8 print:space-y-6">
+
+        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Assessment Report</h1>
+            <h1
+              className="text-4xl font-bold font-playfair"
+              style={{
+                background: `linear-gradient(to right, ${TEAL}, ${PINK})`,
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+              }}
+            >
+              Health Report
+            </h1>
             <p className="text-muted-foreground mt-1">Generated on {generatedDate}</p>
           </div>
           <div className="flex gap-2 print:hidden">
             <Button variant="outline" size="sm" onClick={handleExportCSV}>
               <Download className="w-4 h-4 mr-2" /> CSV
             </Button>
-            <Button variant="outline" size="sm" onClick={handleExportPDF}>
+            <Button variant="outline" size="sm" onClick={() => window.print()}>
               <Download className="w-4 h-4 mr-2" /> PDF
             </Button>
-            <Button variant="outline" size="sm" onClick={() => {
-              const url = window.location.href;
-              navigator.clipboard?.writeText(url).catch(() => {});
-            }}>
+            <Button variant="outline" size="sm" onClick={() => navigator.clipboard?.writeText(window.location.href).catch(() => {})}>
               <Share2 className="w-4 h-4 mr-2" /> Share
             </Button>
           </div>
         </div>
 
-        <Card className={`${colors.bg} ${colors.border} border-2`}>
-          <CardContent className="p-8">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-3">
-                  <RiskIcon className={`w-6 h-6 ${colors.text}`} />
-                  <span className={`text-sm font-semibold uppercase tracking-wide ${colors.text}`}>
-                    {risk === "low" ? "Low Risk" : risk === "moderate" ? "Moderate Risk" : "Elevated Risk"}
-                  </span>
-                </div>
-                <p className="text-foreground leading-relaxed">{report.summary}</p>
+        {/* Score hero */}
+        <div
+          className="rounded-3xl p-8 text-white shadow-xl"
+          style={{ background: `linear-gradient(135deg, ${TEAL} 0%, ${PINK} 100%)` }}
+        >
+          <div className="flex flex-col sm:flex-row items-center gap-8">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-3">
+                <RiskIcon className="w-5 h-5 text-white/80" />
+                <span className="text-sm font-semibold uppercase tracking-widest text-white/80">{cfg.label}</span>
               </div>
-              <div className="text-center shrink-0">
-                <div
-                  className="text-6xl font-bold font-mono"
-                  style={{ color: scoreColor(report.overallScore) }}
-                >
-                  {report.overallScore.toFixed(0)}
-                </div>
-                <div className="text-sm text-muted-foreground mt-1">/ 100 overall</div>
-              </div>
+              <p className="text-white/90 leading-relaxed">{report.summary}</p>
             </div>
-          </CardContent>
-        </Card>
+            <div className="text-center shrink-0">
+              <div className="text-7xl font-bold font-mono text-white drop-shadow">
+                {report.overallScore.toFixed(0)}
+              </div>
+              <div className="text-white/70 text-sm mt-1">/ 100 overall</div>
+            </div>
+          </div>
+        </div>
 
+        {/* Domain scores + radar */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card>
+          <Card className="border-0 shadow-sm overflow-hidden">
+            <div className="h-1" style={{ background: `linear-gradient(to right, ${TEAL}, ${PINK})` }} />
             <CardHeader>
-              <CardTitle>Domain Scores</CardTitle>
+              <CardTitle className="font-playfair">Domain Scores</CardTitle>
               <CardDescription>Performance across all 5 assessment areas</CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {domainData.map(({ name, score, icon: Icon }) => (
-                  <div key={name} className="flex items-center gap-3">
-                    <div className="p-1.5 rounded-md bg-muted shrink-0">
-                      <Icon className="w-4 h-4 text-muted-foreground" />
+            <CardContent className="space-y-5">
+              {domainData.map(({ name, score, icon: Icon }) => (
+                <div key={name} className="flex items-center gap-3">
+                  <div className="p-1.5 rounded-lg shrink-0" style={{ background: `${TEAL}15` }}>
+                    <Icon className="w-4 h-4" style={{ color: TEAL }} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between mb-1">
+                      <span className="text-sm font-medium">{name}</span>
+                      <span className="text-sm font-mono font-semibold" style={{ color: scoreColor(score) }}>
+                        {score !== null ? score.toFixed(1) : "—"}
+                      </span>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex justify-between mb-1">
-                        <span className="text-sm font-medium">{name}</span>
-                        <span className="text-sm font-mono" style={{ color: scoreColor(score) }}>
-                          {score !== null ? score.toFixed(1) : "—"}
-                        </span>
-                      </div>
-                      <div className="h-2 bg-muted rounded-full overflow-hidden">
-                        {score !== null && (
-                          <div
-                            className="h-full rounded-full transition-all"
-                            style={{ width: `${score}%`, backgroundColor: scoreColor(score) }}
-                          />
-                        )}
-                      </div>
+                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      {score !== null && (
+                        <div
+                          className="h-full rounded-full transition-all duration-700"
+                          style={{
+                            width: `${score}%`,
+                            background: `linear-gradient(to right, ${TEAL}, ${PINK})`,
+                          }}
+                        />
+                      )}
                     </div>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-0 shadow-sm overflow-hidden">
+            <div className="h-1" style={{ background: `linear-gradient(to right, ${TEAL}, ${PINK})` }} />
             <CardHeader>
-              <CardTitle>Radar Overview</CardTitle>
+              <CardTitle className="font-playfair">Radar Overview</CardTitle>
               <CardDescription>Visual summary of domain performance</CardDescription>
             </CardHeader>
             <CardContent>
@@ -229,9 +225,9 @@ export default function AssessmentReport() {
                     <Radar
                       name="Score"
                       dataKey="score"
-                      stroke="hsl(173, 80%, 30%)"
-                      fill="hsl(173, 80%, 30%)"
-                      fillOpacity={0.25}
+                      stroke={TEAL}
+                      fill={TEAL}
+                      fillOpacity={0.2}
                       strokeWidth={2}
                     />
                   </RadarChart>
@@ -245,9 +241,11 @@ export default function AssessmentReport() {
           </Card>
         </div>
 
-        <Card>
+        {/* Bar chart */}
+        <Card className="border-0 shadow-sm overflow-hidden">
+          <div className="h-1" style={{ background: `linear-gradient(to right, ${TEAL}, ${PINK})` }} />
           <CardHeader>
-            <CardTitle>Score Breakdown</CardTitle>
+            <CardTitle className="font-playfair">Score Breakdown</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={200}>
@@ -258,9 +256,9 @@ export default function AssessmentReport() {
                   formatter={(value: number) => [`${value.toFixed(1)}`, "Score"]}
                   contentStyle={{ borderRadius: "8px", border: "1px solid hsl(var(--border))" }}
                 />
-                <Bar dataKey="score" radius={[4, 4, 0, 0]}>
-                  {barData.map((entry, index) => (
-                    <Cell key={index} fill={scoreColor(entry.score)} />
+                <Bar dataKey="score" radius={[6, 6, 0, 0]}>
+                  {barData.map((_, index) => (
+                    <Cell key={index} fill={index % 2 === 0 ? TEAL : PINK} />
                   ))}
                 </Bar>
               </BarChart>
@@ -268,16 +266,21 @@ export default function AssessmentReport() {
           </CardContent>
         </Card>
 
-        <Card>
+        {/* Recommendations */}
+        <Card className="border-0 shadow-sm overflow-hidden">
+          <div className="h-1" style={{ background: `linear-gradient(to right, ${TEAL}, ${PINK})` }} />
           <CardHeader>
-            <CardTitle>Recommendations</CardTitle>
-            <CardDescription>Personalized guidance based on your assessment results</CardDescription>
+            <CardTitle className="font-playfair">Recommendations</CardTitle>
+            <CardDescription>Personalised guidance based on your assessment results</CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-3">
+            <ul className="space-y-4">
               {(report.recommendations as string[]).map((rec, i) => (
-                <li key={i} className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center mt-0.5">
+                <li key={i} className="flex gap-4">
+                  <span
+                    className="flex-shrink-0 w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center mt-0.5"
+                    style={{ background: `linear-gradient(135deg, ${TEAL}, ${PINK})` }}
+                  >
                     {i + 1}
                   </span>
                   <p className="text-sm leading-relaxed text-foreground">{rec}</p>
@@ -287,19 +290,23 @@ export default function AssessmentReport() {
           </CardContent>
         </Card>
 
-        <div className="bg-muted/50 border rounded-xl p-4 text-sm text-muted-foreground print:hidden">
-          <strong className="text-foreground">Medical disclaimer:</strong> This report is for
-          informational purposes only and does not constitute medical advice. Please consult a
-          qualified healthcare professional for diagnosis and treatment recommendations.
+        {/* Disclaimer */}
+        <div
+          className="rounded-2xl p-5 text-sm text-muted-foreground print:hidden"
+          style={{ background: `${TEAL}08`, border: `1px solid ${TEAL}22` }}
+        >
+          <strong className="text-foreground">Medical disclaimer:</strong> This report is for informational purposes
+          only and does not constitute medical advice. Please consult a qualified healthcare professional for diagnosis
+          and treatment recommendations.
         </div>
 
-        <div className="flex gap-3 print:hidden">
+        {/* Footer action */}
+        <div className="flex gap-3 print:hidden pb-4">
           <Button
             variant="outline"
             onClick={() => setLocation("/dashboard")}
-            className="flex-1 sm:flex-none"
           >
-            <LayoutDashboard className="w-4 h-4 mr-2" /> Dashboard
+            <LayoutDashboard className="w-4 h-4 mr-2" /> Back to Dashboard
           </Button>
         </div>
       </div>

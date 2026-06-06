@@ -66,7 +66,7 @@ export default function AssessmentMobility() {
 
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Mobility & Gait</h1>
+            <h1 className="text-3xl font-bold font-playfair" style={{ background: "linear-gradient(to right, #4DB8AF, #E8A0B4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Mobility & Gait</h1>
             <p className="text-muted-foreground mt-1">Evaluate your physical movement and stability.</p>
           </div>
           {alreadySaved && (

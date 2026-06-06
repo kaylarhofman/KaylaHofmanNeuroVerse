@@ -119,8 +119,7 @@ export default function AssessmentGenetic() {
 
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-              <Dna className="w-7 h-7 text-primary" />
+            <h1 className="text-3xl font-bold font-playfair flex items-center gap-2" style={{ background: "linear-gradient(to right, #4DB8AF, #E8A0B4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
               Genetic Risk Factors
             </h1>
             <p className="text-muted-foreground mt-1">This information is confidential and only used to generate your report.</p>

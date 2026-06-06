@@ -93,7 +93,7 @@ export default function AssessmentReaction() {
 
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Reaction Time</h1>
+            <h1 className="text-3xl font-bold font-playfair" style={{ background: "linear-gradient(to right, #4DB8AF, #E8A0B4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Reaction Time</h1>
             <p className="text-muted-foreground mt-1">Test your visual reflex speed.</p>
           </div>
           {alreadySaved && testState === 'idle' && results.length === 0 && (
