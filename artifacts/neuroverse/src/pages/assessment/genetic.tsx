@@ -30,8 +30,9 @@ interface GeneticFormState {
   epilepsy: DiseaseEntry;
   headInjury: boolean;
   headInjuryDetails: string;
+  hadGeneticTesting: boolean | null;
+  geneticTestingResults: string;
   otherConditions: string;
-  knownMarkers: string;
 }
 
 const emptyDisease = (): DiseaseEntry => ({ relatives: [], ageOfOnset: "" });
@@ -45,8 +46,9 @@ const defaultForm = (): GeneticFormState => ({
   epilepsy: emptyDisease(),
   headInjury: false,
   headInjuryDetails: "",
+  hadGeneticTesting: null,
+  geneticTestingResults: "",
   otherConditions: "",
-  knownMarkers: "",
 });
 
 function serializeForm(form: GeneticFormState): string {
@@ -201,7 +203,7 @@ export default function AssessmentGenetic() {
         richForm.ms = { relatives: ["Unknown relative"], ageOfOnset: "" };
       }
       richForm.headInjury = g.headInjuryHistory;
-      if (g.knownGeneticMarkers) richForm.knownMarkers = g.knownGeneticMarkers;
+      if (g.knownGeneticMarkers) richForm.geneticTestingResults = g.knownGeneticMarkers;
       setForm(richForm);
       setPopulated(true);
     }
@@ -224,7 +226,7 @@ export default function AssessmentGenetic() {
           headInjuryHistory: form.headInjury,
           // Serialize full rich form into familyHistoryOther for retrieval
           familyHistoryOther: serializeForm(form),
-          knownGeneticMarkers: form.knownMarkers || undefined,
+          knownGeneticMarkers: form.geneticTestingResults || undefined,
         },
       },
       {
@@ -331,10 +333,57 @@ export default function AssessmentGenetic() {
           </CardContent>
         </Card>
 
-        {/* Other / genetic markers */}
+        {/* Genetic testing */}
         <Card>
           <CardHeader>
-            <CardTitle>Additional Details (Optional)</CardTitle>
+            <CardTitle>Genetic Testing</CardTitle>
+            <CardDescription>Have you personally undergone any genetic or genomic testing?</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex gap-3">
+              <Button
+                type="button"
+                variant={form.hadGeneticTesting === true ? "default" : "outline"}
+                onClick={() => setForm(f => ({ ...f, hadGeneticTesting: true }))}
+                className="flex-1"
+              >
+                Yes
+              </Button>
+              <Button
+                type="button"
+                variant={form.hadGeneticTesting === false ? "default" : "outline"}
+                onClick={() => setForm(f => ({ ...f, hadGeneticTesting: false, geneticTestingResults: "" }))}
+                className="flex-1"
+              >
+                No
+              </Button>
+              <Button
+                type="button"
+                variant={form.hadGeneticTesting === null ? "default" : "outline"}
+                onClick={() => setForm(f => ({ ...f, hadGeneticTesting: null, geneticTestingResults: "" }))}
+                className="flex-1"
+              >
+                Not sure
+              </Button>
+            </div>
+            {form.hadGeneticTesting === true && (
+              <div className="space-y-1.5">
+                <Label className="text-sm font-medium">What did the results show?</Label>
+                <Textarea
+                  placeholder="e.g. APOE ε4 carrier, SOD1 mutation, LRRK2 variant, 23andMe neurological findings, no significant variants found…"
+                  value={form.geneticTestingResults}
+                  onChange={e => setForm(f => ({ ...f, geneticTestingResults: e.target.value }))}
+                  rows={3}
+                />
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Other conditions */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Other Details (Optional)</CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="space-y-1.5">
@@ -344,15 +393,6 @@ export default function AssessmentGenetic() {
                 value={form.otherConditions}
                 onChange={e => setForm(f => ({ ...f, otherConditions: e.target.value }))}
                 rows={3}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium">Known genetic markers or test results</Label>
-              <Textarea
-                placeholder="e.g. APOE ε4 carrier, SOD1 mutation, LRRK2 variant, 23andMe results…"
-                value={form.knownMarkers}
-                onChange={e => setForm(f => ({ ...f, knownMarkers: e.target.value }))}
-                rows={2}
               />
             </div>
 
