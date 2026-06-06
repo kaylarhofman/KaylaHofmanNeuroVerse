@@ -30,8 +30,8 @@ router.get("/summary", requireAuth, async (req: AuthRequest, res) => {
       const prev = completed[1].overallScore;
       const curr = completed[0].overallScore;
       if (prev !== null && curr !== null) {
-        if (curr > prev + 2) riskTrend = "worsening";
-        else if (curr < prev - 2) riskTrend = "improving";
+        if (curr > prev + 2) riskTrend = "improving";
+        else if (curr < prev - 2) riskTrend = "worsening";
         else riskTrend = "stable";
       }
     } else if (completed.length === 1) {
