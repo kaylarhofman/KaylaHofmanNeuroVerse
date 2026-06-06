@@ -16,7 +16,7 @@ function NavBar() {
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-teal/10 shadow-sm">
       <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <img src={`${basePath}/logo-main.png`} alt="NeuroVerse Logo" className="h-14 w-14 object-contain" />
+          <img src={`${basePath}/logo-main.png`} alt="NeuroVerse Logo" className="h-10 w-10 object-contain" />
           <div>
             <span className="font-bold text-lg">
               <span className="text-teal">neuro</span><span className="text-pink">verse</span>
@@ -26,10 +26,11 @@ function NavBar() {
         </div>
 
         <nav className="hidden md:flex items-center gap-6">
-          <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">How It Works</a>
-          <a href="#features" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Features</a>
           <a href="#about" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">About</a>
-          <Link href="/sign-in" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Sign In</Link>
+          <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">How It Works</a>
+          <Link href="/assessment" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Assessments</Link>
+          <a href="#about" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Our Story</a>
+          <a href="#features" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Vision</a>
           <Link href="/sign-up" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-teal/90 transition-all shadow-sm">
             Begin Assessment
           </Link>
@@ -42,9 +43,11 @@ function NavBar() {
 
       {menuOpen && (
         <div className="md:hidden bg-white border-t border-teal/10 px-6 py-4 flex flex-col gap-4">
-          <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>How It Works</a>
-          <a href="#features" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Features</a>
           <a href="#about" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>About</a>
+          <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>How It Works</a>
+          <Link href="/assessment" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Assessments</Link>
+          <a href="#about" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Our Story</a>
+          <a href="#features" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Vision</a>
           <Link href="/sign-in" className="text-sm text-gray-600 hover:text-teal font-medium">Sign In</Link>
           <Link href="/sign-up" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold w-fit">Begin Assessment</Link>
         </div>
