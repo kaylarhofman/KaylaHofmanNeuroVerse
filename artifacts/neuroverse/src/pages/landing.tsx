@@ -64,12 +64,12 @@ function HeroSection() {
         <div>
           <div className="inline-flex items-center gap-2 bg-teal/10 text-teal px-4 py-1.5 rounded-full text-sm font-medium mb-6">
             <Activity className="w-3.5 h-3.5" />
-            Neurological Health Monitoring
+            Early Neurological Detection
           </div>
           <h1 className="font-playfair text-5xl md:text-6xl font-bold leading-tight text-gray-900 mb-6">
-            Track your brain health with{" "}
-            <span className="text-teal">precision</span> and{" "}
-            <span className="text-pink">care.</span>
+            Understand Your{" "}
+            <span className="text-teal">Brain</span>{" "}Before It's{" "}
+            <span className="text-pink">Too Late</span>
           </h1>
           <p className="text-gray-600 text-lg leading-relaxed mb-8">
             NeuroVerse is a cognitive health assessment platform for individuals genetically at risk for neurological disorders — helping predict symptom onset and support personalized physician care.
@@ -86,18 +86,18 @@ function HeroSection() {
 
           <div className="flex gap-8 mt-12">
             <div>
-              <div className="text-3xl font-bold text-teal">5</div>
+              <div className="text-3xl font-bold text-teal">1 in 5</div>
+              <div className="text-sm text-gray-500 mt-1">Adults face neurological disorder</div>
+            </div>
+            <div className="w-px bg-gray-200" />
+            <div>
+              <div className="text-3xl font-bold text-pink">5</div>
               <div className="text-sm text-gray-500 mt-1">Interactive evaluations</div>
             </div>
             <div className="w-px bg-gray-200" />
             <div>
-              <div className="text-3xl font-bold text-pink">AI</div>
-              <div className="text-sm text-gray-500 mt-1">Powered Analysis</div>
-            </div>
-            <div className="w-px bg-gray-200" />
-            <div>
-              <div className="text-3xl font-bold text-teal">100%</div>
-              <div className="text-sm text-gray-500 mt-1">Private & Secure</div>
+              <div className="text-3xl font-bold text-teal">AI</div>
+              <div className="text-sm text-gray-500 mt-1">Powered analysis</div>
             </div>
           </div>
         </div>
@@ -122,21 +122,21 @@ function HeroSection() {
                   ))}
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <img src={`${basePath}/logo-main.png`} className="w-24 h-24 object-contain mb-3 opacity-80" alt="" />
-                  <p className="text-white/80 text-sm font-medium tracking-wide">NeuroVerse Introduction</p>
+                  <img src={`${basePath}/logo-main.png`} className="w-24 h-24 object-contain mb-3 opacity-90" alt="" />
+                  <p className="text-white/80 text-sm font-medium tracking-wide">Introduction Video</p>
                 </div>
                 <Link href="/sign-up" className="relative z-10 w-16 h-16 bg-white/90 hover:bg-white rounded-full flex items-center justify-center shadow-xl transition-all hover:scale-110 group">
                   <Play className="w-6 h-6 text-teal ml-1 group-hover:scale-110 transition-transform" />
                 </Link>
               </div>
               <div className="p-6">
-                <h3 className="font-bold text-gray-900 mb-1">NeuroVerse 2.0</h3>
+                <h3 className="font-bold text-gray-900 mb-1">About NeuroVerse</h3>
                 <p className="text-gray-500 text-sm leading-relaxed">
-                  NeuroVerse 2.0 envisions a more adaptive platform with AI-driven recommendations, predictive analytics, and weekly comparative tracking — catching potential complications before they escalate.
+                  Learn how NeuroVerse uses validated cognitive, motor, and genetic assessments to detect early neurological biomarkers.
                 </p>
                 <div className="flex items-center gap-4 mt-4">
-                  <span className="text-xs text-teal font-medium bg-teal/10 px-3 py-1 rounded-full">5 Modules</span>
-                  <span className="text-xs text-gray-400">~15 min total</span>
+                  <span className="text-xs text-teal font-medium bg-teal/10 px-3 py-1 rounded-full">5 min watch</span>
+                  <span className="text-xs text-gray-400">Created by Kayla Hofman</span>
                 </div>
               </div>
             </div>
@@ -181,13 +181,14 @@ function HowItWorksSection() {
     <section id="how-it-works" className="py-24 bg-white">
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 bg-pink/10 text-pink px-4 py-1.5 rounded-full text-sm font-medium mb-4">
-            Simple Process
+          <div className="inline-flex items-center gap-2 bg-teal/10 text-teal px-4 py-1.5 rounded-full text-sm font-medium mb-4">
+            How It Works
           </div>
           <h2 className="font-playfair text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            How It Works
+            Your Path to{" "}
+            <span className="text-teal">Neurological Insight</span>
           </h2>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+          <p className="text-gray-600 max-w-xl mx-auto">
             NeuroVerse guides you through a simple, structured process — from signup to physician-ready reports.
           </p>
         </div>
