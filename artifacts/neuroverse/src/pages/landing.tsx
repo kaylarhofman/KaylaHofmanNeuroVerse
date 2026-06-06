@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { useState } from "react";
+import { useUser } from "@clerk/react";
 import {
   Brain, Mic, Footprints, MousePointerClick, Dna,
   FileText, Share2, TrendingUp, Shield, Zap, Menu, X,
@@ -11,6 +12,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 function NavBar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { isSignedIn } = useUser();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-teal/10 shadow-sm">
@@ -31,9 +33,15 @@ function NavBar() {
           <Link href="/assessment" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Assessments</Link>
           <a href="#about" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Our Story</a>
           <a href="#features" className="text-sm text-gray-600 hover:text-teal transition-colors font-medium">Vision</a>
-          <Link href="/sign-up" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-teal/90 transition-all shadow-sm">
-            Begin Assessment
-          </Link>
+          {isSignedIn ? (
+            <Link href="/dashboard" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-teal/90 transition-all shadow-sm">
+              Go to Dashboard
+            </Link>
+          ) : (
+            <Link href="/sign-up" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-teal/90 transition-all shadow-sm">
+              Begin Assessment
+            </Link>
+          )}
         </nav>
 
         <button className="md:hidden text-gray-600" onClick={() => setMenuOpen(o => !o)}>
@@ -48,8 +56,16 @@ function NavBar() {
           <Link href="/assessment" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Assessments</Link>
           <a href="#about" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Our Story</a>
           <a href="#features" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Vision</a>
-          <Link href="/sign-in" className="text-sm text-gray-600 hover:text-teal font-medium">Sign In</Link>
-          <Link href="/sign-up" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold w-fit">Begin Assessment</Link>
+          {isSignedIn ? (
+            <Link href="/dashboard" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold w-fit" onClick={() => setMenuOpen(false)}>
+              Go to Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link href="/sign-in" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Sign In</Link>
+              <Link href="/sign-up" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold w-fit" onClick={() => setMenuOpen(false)}>Begin Assessment</Link>
+            </>
+          )}
         </div>
       )}
     </header>
