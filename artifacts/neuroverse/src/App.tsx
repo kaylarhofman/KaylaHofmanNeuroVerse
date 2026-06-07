@@ -57,7 +57,7 @@ const clerkAppearance = {
   options: {
     logoPlacement: "inside" as const,
     logoLinkUrl: basePath || "/",
-    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+    logoImageUrl: `${window.location.origin}${basePath}/logo-main.png`,
   },
   variables: {
     colorPrimary: "hsl(173, 80%, 25%)",
@@ -78,6 +78,8 @@ const clerkAppearance = {
     footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
     headerTitle: "text-2xl font-bold text-foreground",
     headerSubtitle: "text-muted-foreground",
+    logoBox: "!w-40 !h-auto mx-auto mb-1",
+    logoImage: "!w-40 !h-auto object-contain",
     socialButtonsRoot: "hidden",
     socialButtonsOauthButtonsBlock: "hidden",
     dividerRow: "hidden",
