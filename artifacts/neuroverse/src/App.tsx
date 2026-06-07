@@ -93,19 +93,59 @@ const clerkAppearance = {
   },
 };
 
+function AuthShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative flex min-h-[100dvh] overflow-hidden">
+      {/* gradient background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-[#e8f7f6] via-[#f5fffe] to-[#fce8f0]" />
+      {/* decorative blobs */}
+      <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#4DB8AF]/20 blur-3xl" />
+      <div className="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-[#E8A0B4]/20 blur-3xl" />
+      <div className="absolute top-1/2 left-1/4 w-48 h-48 rounded-full bg-[#4DB8AF]/10 blur-2xl" />
+
+      {/* left branding panel — hidden on small screens */}
+      <div className="relative hidden lg:flex lg:w-[45%] flex-col justify-center px-16 py-12">
+        <a href={basePath || "/"} className="flex items-center gap-3 mb-16">
+          <img src={`${window.location.origin}${basePath}/logo-main.png`} alt="NeuroVerse" className="h-12 w-auto object-contain" />
+        </a>
+        <h1 className="text-4xl font-bold leading-tight text-[hsl(200,40%,15%)] mb-4">
+          Your brain health,<br />
+          <span className="text-[#4DB8AF]">tracked with precision.</span>
+        </h1>
+        <p className="text-base text-[hsl(200,15%,45%)] leading-relaxed max-w-sm">
+          Five science-backed assessments. AI-scored reports. Insights you can share with your physician.
+        </p>
+        <div className="mt-12 flex flex-col gap-3">
+          {["Voice & Speech Analysis", "Mobility & Gait Assessment", "Reaction Time Test", "Memory Recall Challenge", "Genetic Risk Evaluation"].map(item => (
+            <div key={item} className="flex items-center gap-3 text-sm text-[hsl(200,30%,35%)]">
+              <div className="w-2 h-2 rounded-full bg-[#4DB8AF] flex-shrink-0" />
+              {item}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* right form panel */}
+      <div className="relative flex flex-1 items-center justify-center px-4 py-12">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function SignInPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-12">
+    <AuthShell>
       <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
-    </div>
+    </AuthShell>
   );
 }
 
 function SignUpPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-12">
+    <AuthShell>
       <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
-    </div>
+    </AuthShell>
   );
 }
 
