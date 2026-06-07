@@ -105,9 +105,6 @@ function AuthShell({ children }: { children: React.ReactNode }) {
 
       {/* left branding panel — hidden on small screens */}
       <div className="relative hidden lg:flex lg:w-[45%] flex-col justify-center px-16 py-12">
-        <a href={basePath || "/"} className="flex items-center gap-3 mb-16">
-          <img src={`${window.location.origin}${basePath}/logo-main.png`} alt="NeuroVerse" className="h-12 w-auto object-contain" />
-        </a>
         <h1 className="text-4xl font-bold leading-tight text-[hsl(200,40%,15%)] mb-4">
           Your brain health,<br />
           <span className="text-[#4DB8AF]">tracked with precision.</span>
