@@ -29,6 +29,7 @@ export * from './mobilityResult';
 export * from './mobilityResultInput';
 export * from './reactionResult';
 export * from './reactionResultInput';
+export * from './setChildAgeBody';
 export * from './user';
 export * from './userInput';
 export * from './voiceResult';

@@ -3,10 +3,13 @@ import { useGetAssessment, getGetAssessmentQueryKey, useCompleteAssessment, getG
 import { Link, useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CheckCircle2, ArrowRight, Mic, Footprints, MousePointerClick, Brain, Dna, AlertCircle, Sparkles, BookOpen, Target } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { useEdition } from "@/contexts/edition";
+import { useState } from "react";
 
 const TEAL = "#4DB8AF";
 const PINK = "#E8A0B4";
@@ -36,6 +39,9 @@ export default function AssessmentOverview() {
   const { edition } = useEdition();
   const isPediatric = edition === "pediatrics";
 
+  const [ageInput, setAgeInput] = useState("");
+  const [ageError, setAgeError] = useState("");
+
   const steps = isPediatric ? PEDIATRIC_STEPS : ADULT_STEPS;
   const totalSteps = steps.length;
 
@@ -44,6 +50,32 @@ export default function AssessmentOverview() {
   });
 
   const completeAssessment = useCompleteAssessment();
+
+  const setChildAge = useMutation({
+    mutationFn: async (childAge: number) => {
+      const res = await fetch(`/api/assessments/${assessmentId}/child-age`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ childAge }),
+      });
+      if (!res.ok) throw new Error("Failed to set child age");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getGetAssessmentQueryKey(assessmentId) });
+    },
+  });
+
+  const handleAgeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const age = parseInt(ageInput, 10);
+    if (!Number.isInteger(age) || age < 3 || age > 17) {
+      setAgeError("Please enter a valid age between 3 and 17.");
+      return;
+    }
+    setAgeError("");
+    setChildAge.mutate(age);
+  };
 
   if (isLoading) {
     return (
@@ -83,6 +115,72 @@ export default function AssessmentOverview() {
   return (
     <AppLayout>
       <div className="max-w-3xl mx-auto space-y-8">
+
+        {/* Age capture — pediatric only, shown until childAge is set */}
+        {isPediatric && !assessment.childAge && (
+          <div
+            className="rounded-2xl p-6 border-2"
+            style={{ borderColor: `${TEAL}55`, background: `linear-gradient(135deg, ${TEAL}0d, ${PINK}0d)` }}
+          >
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-full flex items-center justify-center text-2xl shrink-0"
+                style={{ background: `linear-gradient(135deg, ${TEAL}33, ${PINK}33)` }}>
+                🎂
+              </div>
+              <div className="flex-1 space-y-4">
+                <div>
+                  <h3 className="font-semibold text-base font-playfair">How old is the child?</h3>
+                  <p className="text-sm text-muted-foreground mt-0.5">
+                    The child's age is used to calibrate scoring against age-appropriate developmental norms. All 5 modules will be graded for their specific stage.
+                  </p>
+                </div>
+                <form onSubmit={handleAgeSubmit} className="flex items-end gap-3">
+                  <div className="space-y-1.5 max-w-[120px]">
+                    <Label htmlFor="child-age" className="text-sm">Age (3–17)</Label>
+                    <Input
+                      id="child-age"
+                      type="number"
+                      min={3}
+                      max={17}
+                      placeholder="e.g. 8"
+                      value={ageInput}
+                      onChange={e => { setAgeInput(e.target.value); setAgeError(""); }}
+                      className="text-center text-base font-semibold"
+                    />
+                  </div>
+                  <Button type="submit" disabled={setChildAge.isPending || !ageInput} className="gap-2">
+                    {setChildAge.isPending ? "Saving…" : "Set Age →"}
+                  </Button>
+                </form>
+                {ageError && <p className="text-sm text-destructive">{ageError}</p>}
+                {setChildAge.isError && <p className="text-sm text-destructive">Failed to save — please try again.</p>}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {isPediatric && assessment.childAge && (
+          <div className="flex items-center gap-3 px-4 py-3 rounded-xl border" style={{ borderColor: `${TEAL}44`, background: `${TEAL}0a` }}>
+            <span className="text-2xl">🎂</span>
+            <div>
+              <p className="text-sm font-medium">
+                Scoring calibrated for age <strong>{assessment.childAge}</strong>
+                {" — "}
+                <span className="text-muted-foreground">
+                  {assessment.childAge <= 5 ? "Early Childhood (3–5 yrs)" :
+                   assessment.childAge <= 11 ? "School Age (6–11 yrs)" : "Adolescent (12–17 yrs)"}
+                </span>
+              </p>
+              <p className="text-xs text-muted-foreground">All module scores are graded against age-matched developmental norms.</p>
+            </div>
+            <button
+              className="ml-auto text-xs text-muted-foreground underline"
+              onClick={() => queryClient.setQueryData(getGetAssessmentQueryKey(assessmentId), (old: typeof assessment) => old ? { ...old, childAge: null } : old)}
+            >
+              Change
+            </button>
+          </div>
+        )}
 
         {/* Header */}
         <div>

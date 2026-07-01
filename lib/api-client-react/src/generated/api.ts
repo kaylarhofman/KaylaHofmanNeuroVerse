@@ -34,6 +34,7 @@ import type {
   MobilityResultInput,
   ReactionResult,
   ReactionResultInput,
+  SetChildAgeBody,
   User,
   UserInput,
   VoiceResult,
@@ -570,6 +571,78 @@ export const useDeleteAssessment = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteAssessmentMutationOptions(options));
+    }
+
+export const getSetChildAgeUrl = (id: number,) => {
+
+
+
+
+  return `/api/assessments/${id}/child-age`
+}
+
+/**
+ * @summary Set child age for a pediatric assessment
+ */
+export const setChildAge = async (id: number,
+    setChildAgeBody: SetChildAgeBody, options?: RequestInit): Promise<Assessment> => {
+
+  return customFetch<Assessment>(getSetChildAgeUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      setChildAgeBody,)
+  }
+);}
+
+
+
+
+export const getSetChildAgeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setChildAge>>, TError,{id: number;data: BodyType<SetChildAgeBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setChildAge>>, TError,{id: number;data: BodyType<SetChildAgeBody>}, TContext> => {
+
+const mutationKey = ['setChildAge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setChildAge>>, {id: number;data: BodyType<SetChildAgeBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setChildAge(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetChildAgeMutationResult = NonNullable<Awaited<ReturnType<typeof setChildAge>>>
+    export type SetChildAgeMutationBody = BodyType<SetChildAgeBody>
+    export type SetChildAgeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Set child age for a pediatric assessment
+ */
+export const useSetChildAge = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setChildAge>>, TError,{id: number;data: BodyType<SetChildAgeBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setChildAge>>,
+        TError,
+        {id: number;data: BodyType<SetChildAgeBody>},
+        TContext
+      > => {
+      return useMutation(getSetChildAgeMutationOptions(options));
     }
 
 export const getSaveVoiceResultUrl = (id: number,) => {

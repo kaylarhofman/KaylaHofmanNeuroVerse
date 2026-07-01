@@ -14,6 +14,12 @@ export interface Assessment {
   userId: number;
   status: AssessmentStatus;
   edition: AssessmentEdition;
+  /**
+     * @minimum 3
+     * @maximum 17
+     * @nullable
+     */
+  childAge?: number | null;
   /** @nullable */
   riskLevel?: AssessmentRiskLevel;
   /** @nullable */

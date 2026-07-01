@@ -60,6 +60,12 @@ export interface Assessment {
   userId: number;
   status: AssessmentStatus;
   edition: AssessmentEdition;
+  /**
+     * @minimum 3
+     * @maximum 17
+     * @nullable
+     */
+  childAge?: number | null;
   /** @nullable */
   riskLevel?: AssessmentRiskLevel;
   /** @nullable */
@@ -162,6 +168,12 @@ export interface AssessmentDetail {
   userId: number;
   status: AssessmentDetailStatus;
   edition: AssessmentDetailEdition;
+  /**
+     * @minimum 3
+     * @maximum 17
+     * @nullable
+     */
+  childAge?: number | null;
   /** @nullable */
   riskLevel?: AssessmentDetailRiskLevel;
   /** @nullable */
@@ -298,5 +310,13 @@ export const CreateAssessmentBodyEdition = {
 
 export type CreateAssessmentBody = {
   edition?: CreateAssessmentBodyEdition;
+};
+
+export type SetChildAgeBody = {
+  /**
+     * @minimum 3
+     * @maximum 17
+     */
+  childAge: number;
 };
 

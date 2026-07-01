@@ -132,6 +132,38 @@ paths:
         "204":
           description: Deleted
 
+  /assessments/{id}/child-age:
+    patch:
+      operationId: setChildAge
+      tags: [assessments]
+      summary: Set child age for a pediatric assessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                childAge:
+                  type: integer
+                  minimum: 3
+                  maximum: 17
+              required:
+                - childAge
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assessment"
+
   /assessments/{id}/voice:
     put:
       operationId: saveVoiceResult
@@ -378,6 +410,10 @@ components:
         edition:
           type: string
           enum: [adults, pediatrics]
+        childAge:
+          type: ["integer", "null"]
+          minimum: 3
+          maximum: 17
         riskLevel:
           type: ["string", "null"]
           enum: [low, moderate, high, null]
@@ -412,6 +448,10 @@ components:
         edition:
           type: string
           enum: [adults, pediatrics]
+        childAge:
+          type: ["integer", "null"]
+          minimum: 3
+          maximum: 17
         riskLevel:
           type: ["string", "null"]
           enum: [low, moderate, high, null]

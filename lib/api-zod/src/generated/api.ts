@@ -51,11 +51,17 @@ export const UpdateMeResponse = zod.object({
 /**
  * @summary List all assessments for the current user
  */
+export const listAssessmentsResponseChildAgeMin = 3;
+export const listAssessmentsResponseChildAgeMax = 17;
+
+
+
 export const ListAssessmentsResponseItem = zod.object({
   "id": zod.number(),
   "userId": zod.number(),
   "status": zod.enum(['in_progress', 'completed']),
   "edition": zod.enum(['adults', 'pediatrics']),
+  "childAge": zod.number().min(listAssessmentsResponseChildAgeMin).max(listAssessmentsResponseChildAgeMax).nullish(),
   "riskLevel": zod.union([zod.literal('low'),zod.literal('moderate'),zod.literal('high'),zod.literal(null)]).nullish(),
   "overallScore": zod.number().nullish(),
   "completedAt": zod.string().nullish(),
@@ -80,11 +86,17 @@ export const GetAssessmentParams = zod.object({
   "id": zod.coerce.number()
 })
 
+export const getAssessmentResponseChildAgeMin = 3;
+export const getAssessmentResponseChildAgeMax = 17;
+
+
+
 export const GetAssessmentResponse = zod.object({
   "id": zod.number(),
   "userId": zod.number(),
   "status": zod.enum(['in_progress', 'completed']),
   "edition": zod.enum(['adults', 'pediatrics']),
+  "childAge": zod.number().min(getAssessmentResponseChildAgeMin).max(getAssessmentResponseChildAgeMax).nullish(),
   "riskLevel": zod.union([zod.literal('low'),zod.literal('moderate'),zod.literal('high'),zod.literal(null)]).nullish(),
   "overallScore": zod.number().nullish(),
   "completedAt": zod.string().nullish(),
@@ -150,6 +162,41 @@ export const GetAssessmentResponse = zod.object({
  */
 export const DeleteAssessmentParams = zod.object({
   "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Set child age for a pediatric assessment
+ */
+export const SetChildAgeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const setChildAgeBodyChildAgeMin = 3;
+export const setChildAgeBodyChildAgeMax = 17;
+
+
+
+export const SetChildAgeBody = zod.object({
+  "childAge": zod.number().min(setChildAgeBodyChildAgeMin).max(setChildAgeBodyChildAgeMax)
+})
+
+export const setChildAgeResponseChildAgeMin = 3;
+export const setChildAgeResponseChildAgeMax = 17;
+
+
+
+export const SetChildAgeResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "status": zod.enum(['in_progress', 'completed']),
+  "edition": zod.enum(['adults', 'pediatrics']),
+  "childAge": zod.number().min(setChildAgeResponseChildAgeMin).max(setChildAgeResponseChildAgeMax).nullish(),
+  "riskLevel": zod.union([zod.literal('low'),zod.literal('moderate'),zod.literal('high'),zod.literal(null)]).nullish(),
+  "overallScore": zod.number().nullish(),
+  "completedAt": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "stepsCompleted": zod.array(zod.string())
 })
 
 
@@ -369,11 +416,17 @@ export const GetDashboardSummaryResponse = zod.object({
 /**
  * @summary Get recent assessments with status
  */
+export const getRecentAssessmentsResponseChildAgeMin = 3;
+export const getRecentAssessmentsResponseChildAgeMax = 17;
+
+
+
 export const GetRecentAssessmentsResponseItem = zod.object({
   "id": zod.number(),
   "userId": zod.number(),
   "status": zod.enum(['in_progress', 'completed']),
   "edition": zod.enum(['adults', 'pediatrics']),
+  "childAge": zod.number().min(getRecentAssessmentsResponseChildAgeMin).max(getRecentAssessmentsResponseChildAgeMax).nullish(),
   "riskLevel": zod.union([zod.literal('low'),zod.literal('moderate'),zod.literal('high'),zod.literal(null)]).nullish(),
   "overallScore": zod.number().nullish(),
   "completedAt": zod.string().nullish(),
