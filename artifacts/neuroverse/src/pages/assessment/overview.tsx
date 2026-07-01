@@ -23,12 +23,14 @@ const ADULT_STEPS = [
 ];
 
 const PEDIATRIC_STEPS = [
-  { id: "voice",    title: "Story Voice Challenge", desc: "Listen to a story prompt and respond aloud — AI analyzes speech clarity and language development.", icon: Mic },
-  { id: "mobility", title: "Movement Adventure",    desc: "Age-calibrated movement challenges that evaluate balance, coordination, and fine motor control.",   icon: Footprints },
-  { id: "reaction", title: "Bubble Pop Reaction",   desc: "Pop colorful bubbles to measure cognitive processing speed against age-matched benchmarks.",        icon: Target },
-  { id: "memory",   title: "Memory Quest Game",     desc: "Follow and repeat a sequence of colors and symbols — tests short-term memory and pattern recall.",   icon: Brain },
-  { id: "genetic",  title: "Parent Health History", desc: "Guardian-completed questionnaire covering milestones, medical history, and family risk factors.",    icon: Dna },
-  { id: "teacher",  title: "Teacher & Parent Input",desc: "Behavioral ratings and open-ended observations from guardians and teachers.",                        icon: BookOpen },
+  // ── Child completes ──────────────────────────────────────────────────────
+  { id: "voice",    title: "Story Voice Challenge", desc: "Child reads a story aloud — AI scores speech clarity and language rhythm.",                          icon: Mic,              completedBy: "child" },
+  { id: "reaction", title: "Bubble Pop Reaction",   desc: "Child pops colorful bubbles to measure cognitive processing speed against age-matched benchmarks.",  icon: Target,           completedBy: "child" },
+  { id: "memory",   title: "Memory Quest Game",     desc: "Child taps back a sequence of emoji symbols — tests short-term memory and pattern recall.",          icon: Brain,            completedBy: "child" },
+  // ── Guardian / adult completes ───────────────────────────────────────────
+  { id: "mobility", title: "Movement Adventure",    desc: "Guardian rates the child's balance, coordination, and fine motor skills.",                           icon: Footprints,       completedBy: "guardian" },
+  { id: "genetic",  title: "Parent Health History", desc: "Guardian completes family neurological history and the child's medical background.",                  icon: Dna,              completedBy: "guardian" },
+  { id: "teacher",  title: "Teacher & Parent Input",desc: "Behavioral ratings and open-ended observations from guardians and teachers.",                        icon: BookOpen,         completedBy: "guardian" },
 ];
 
 export default function AssessmentOverview() {
@@ -214,63 +216,82 @@ export default function AssessmentOverview() {
 
         {/* Step cards */}
         <div className="space-y-3">
-          {steps.map((step) => {
+          {steps.map((step, idx) => {
             const isCompleted = completedSteps.includes(step.id);
             const Icon = step.icon;
+            const completedBy = "completedBy" in step ? step.completedBy as string : undefined;
+            const prevCompletedBy = idx > 0 && "completedBy" in steps[idx - 1] ? (steps[idx - 1] as typeof step & { completedBy: string }).completedBy : undefined;
+            const showSectionHeader = isPediatric && completedBy && completedBy !== prevCompletedBy;
 
             return (
-              <Card
-                key={step.id}
-                className="overflow-hidden border transition-all"
-                style={isCompleted ? { borderColor: `${TEAL}44` } : {}}
-              >
-                {isCompleted && (
-                  <div className="h-0.5" style={{ background: `linear-gradient(to right, ${TEAL}, ${PINK})` }} />
-                )}
-                <CardContent className="p-5 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    <div
-                      className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
-                      style={{
-                        background: isCompleted
-                          ? `linear-gradient(135deg, ${TEAL}, ${PINK})`
-                          : "hsl(var(--muted))",
-                        color: isCompleted ? "white" : "hsl(var(--muted-foreground))",
-                      }}
+              <div key={step.id}>
+                {showSectionHeader && (
+                  <div className="flex items-center gap-3 pt-2 pb-1">
+                    <div className="h-px flex-1" style={{ background: `linear-gradient(to right, ${completedBy === "child" ? TEAL : PINK}, transparent)` }} />
+                    <span
+                      className="text-xs font-semibold uppercase tracking-widest px-3 py-1 rounded-full"
+                      style={completedBy === "child"
+                        ? { background: `${TEAL}18`, color: TEAL }
+                        : { background: `${PINK}22`, color: "#c07090" }}
                     >
-                      {isCompleted ? <CheckCircle2 className="w-6 h-6" /> : <Icon className="w-5 h-5" />}
-                    </div>
-
-                    <div>
-                      <h3 className="font-semibold text-base flex items-center gap-2 font-playfair">
-                        {step.title}
-                        {isCompleted && (
-                          <span
-                            className="text-xs font-sans font-normal px-2 py-0.5 rounded-full text-white"
-                            style={{ background: `linear-gradient(to right, ${TEAL}, ${PINK})` }}
-                          >
-                            Saved ✓
-                          </span>
-                        )}
-                      </h3>
-                      <p className="text-sm text-muted-foreground mt-0.5">{step.desc}</p>
-                    </div>
+                      {completedBy === "child" ? "🧒 Completed by the child" : "👨‍👩‍👧 Completed by a guardian"}
+                    </span>
+                    <div className="h-px flex-1" style={{ background: `linear-gradient(to left, ${completedBy === "child" ? TEAL : PINK}, transparent)` }} />
                   </div>
+                )}
 
-                  <Button
-                    asChild
-                    size="sm"
-                    variant={isCompleted ? "outline" : "default"}
-                    className="shrink-0"
-                    style={!isCompleted ? { background: `linear-gradient(135deg, ${TEAL}, ${TEAL}cc)` } : {}}
-                  >
-                    <Link href={`/assessment/${assessmentId}/${step.id}`}>
-                      {isCompleted ? "Review" : "Start"}
-                      <ArrowRight className="w-4 h-4 ml-1.5" />
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
+                <Card
+                  className="overflow-hidden border transition-all"
+                  style={isCompleted ? { borderColor: `${TEAL}44` } : {}}
+                >
+                  {isCompleted && (
+                    <div className="h-0.5" style={{ background: `linear-gradient(to right, ${TEAL}, ${PINK})` }} />
+                  )}
+                  <CardContent className="p-5 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div
+                        className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
+                        style={{
+                          background: isCompleted
+                            ? `linear-gradient(135deg, ${TEAL}, ${PINK})`
+                            : "hsl(var(--muted))",
+                          color: isCompleted ? "white" : "hsl(var(--muted-foreground))",
+                        }}
+                      >
+                        {isCompleted ? <CheckCircle2 className="w-6 h-6" /> : <Icon className="w-5 h-5" />}
+                      </div>
+
+                      <div>
+                        <h3 className="font-semibold text-base flex items-center gap-2 font-playfair">
+                          {step.title}
+                          {isCompleted && (
+                            <span
+                              className="text-xs font-sans font-normal px-2 py-0.5 rounded-full text-white"
+                              style={{ background: `linear-gradient(to right, ${TEAL}, ${PINK})` }}
+                            >
+                              Saved ✓
+                            </span>
+                          )}
+                        </h3>
+                        <p className="text-sm text-muted-foreground mt-0.5">{step.desc}</p>
+                      </div>
+                    </div>
+
+                    <Button
+                      asChild
+                      size="sm"
+                      variant={isCompleted ? "outline" : "default"}
+                      className="shrink-0"
+                      style={!isCompleted ? { background: `linear-gradient(135deg, ${TEAL}, ${TEAL}cc)` } : {}}
+                    >
+                      <Link href={`/assessment/${assessmentId}/${step.id}`}>
+                        {isCompleted ? "Review" : "Start"}
+                        <ArrowRight className="w-4 h-4 ml-1.5" />
+                      </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
             );
           })}
         </div>
