@@ -1,5 +1,5 @@
 import { AppLayout } from "@/components/layout/AppLayout";
-import { useGetAssessment, getGetAssessmentQueryKey, useCompleteAssessment, getGetAssessmentReportQueryKey, getListAssessmentsQueryKey, getGetDashboardSummaryQueryKey } from "@workspace/api-client-react";
+import { useGetAssessment, getGetAssessmentQueryKey, useCompleteAssessment, useSetChildAge, getGetAssessmentReportQueryKey, getListAssessmentsQueryKey, getGetDashboardSummaryQueryKey } from "@workspace/api-client-react";
 import { Link, useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CheckCircle2, ArrowRight, Mic, Footprints, MousePointerClick, Brain, Dna, AlertCircle, Sparkles, BookOpen, Target } from "lucide-react";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEdition } from "@/contexts/edition";
 import { useState } from "react";
 
@@ -51,18 +51,11 @@ export default function AssessmentOverview() {
 
   const completeAssessment = useCompleteAssessment();
 
-  const setChildAge = useMutation({
-    mutationFn: async (childAge: number) => {
-      const res = await fetch(`/api/assessments/${assessmentId}/child-age`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ childAge }),
-      });
-      if (!res.ok) throw new Error("Failed to set child age");
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: getGetAssessmentQueryKey(assessmentId) });
+  const setChildAgeMutation = useSetChildAge({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getGetAssessmentQueryKey(assessmentId) });
+      },
     },
   });
 
@@ -74,7 +67,7 @@ export default function AssessmentOverview() {
       return;
     }
     setAgeError("");
-    setChildAge.mutate(age);
+    setChildAgeMutation.mutate({ id: assessmentId, data: { childAge: age } });
   };
 
   if (isLoading) {
@@ -148,12 +141,12 @@ export default function AssessmentOverview() {
                       className="text-center text-base font-semibold"
                     />
                   </div>
-                  <Button type="submit" disabled={setChildAge.isPending || !ageInput} className="gap-2">
-                    {setChildAge.isPending ? "Saving…" : "Set Age →"}
+                  <Button type="submit" disabled={setChildAgeMutation.isPending || !ageInput} className="gap-2">
+                    {setChildAgeMutation.isPending ? "Saving…" : "Set Age →"}
                   </Button>
                 </form>
                 {ageError && <p className="text-sm text-destructive">{ageError}</p>}
-                {setChildAge.isError && <p className="text-sm text-destructive">Failed to save — please try again.</p>}
+                {setChildAgeMutation.isError && <p className="text-sm text-destructive">Failed to save — please try again.</p>}
               </div>
             </div>
           </div>
