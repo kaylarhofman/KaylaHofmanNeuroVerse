@@ -1,0 +1,123 @@
+1. Cognitive Development
+
+Working Memory
+
+Repeat sequences of numbers, colors, or pictures.
+Increase difficulty based on age.
+
+Processing Speed
+
+Match symbols or shapes as quickly as possible.
+
+Attention
+
+Tap only the target object while ignoring distractions.
+Measure reaction time and accuracy.
+
+Executive Function
+
+Simple planning or rule-switching games (e.g., sort by color, then suddenly switch to sorting by shape).
+
+Why it matters
+Useful for monitoring children with:
+
+Concussion
+Attention deficit hyperactivity disorder
+Epilepsy
+2. Speech & Language
+
+Have children:
+
+Read a short age-appropriate passage.
+Describe a picture.
+Repeat words or sentences.
+
+Analyze:
+
+Speech rate
+Pronunciation consistency
+Pauses
+Fluency
+
+Why it matters
+Can help monitor changes associated with:
+
+Developmental language disorder
+Autism spectrum disorder (communication monitoring)
+Epilepsy
+3. Motor & Coordination
+
+Use the phone camera to assess:
+
+Standing balance
+Single-leg stance
+Walking a straight line
+Finger tapping
+Finger-to-nose movement
+
+Potential measurements:
+
+Balance stability
+Speed
+Symmetry
+Coordination
+
+Useful for:
+
+Cerebral palsy
+Duchenne muscular dystrophy
+Concussion
+4. Reaction Time
+
+Simple game:
+
+Tap the screen when an object appears.
+
+Measure:
+
+Average reaction time
+Consistency
+False starts
+
+Good for:
+
+Concussion monitoring
+Attention monitoring
+Recovery tracking
+5. Vision & Eye Movement (more advanced)
+
+Possible tasks:
+
+Follow a moving object
+Read text across the screen
+Smooth pursuit tracking
+
+Eye movements are increasingly being studied as digital biomarkers in pediatric concussion and neurological disorders.
+
+6. Caregiver Questionnaire
+
+Ask about:
+
+Sleep
+Falls
+Headaches
+School performance
+Fatigue
+Seizures (if applicable)
+Behavioral changes
+
+This complements the objective testing.
+
+7. Longitudinal Dashboard
+
+Rather than showing only one score, graph:
+
+Memory
+Attention
+Reaction time
+Balance
+Speech
+
+across months or years.
+
+For pediatric patients, compare progress with age-appropriate developmental expectations.

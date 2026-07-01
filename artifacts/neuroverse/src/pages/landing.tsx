@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useUser } from "@clerk/react";
 import {
   Brain, Mic, Footprints, MousePointerClick, Dna,
@@ -7,24 +7,60 @@ import {
   Play, ChevronRight, CheckCircle2, Activity, UserPlus, LayoutDashboard,
   BarChart3, Calendar, BookOpen, Sparkles
 } from "lucide-react";
+import {
+  PediatricHeroSection,
+  PediatricAgeGroupsSection,
+  PediatricHowItWorksSection,
+  PediatricAssessmentsSection,
+  PediatricConditionsSection,
+  PediatricCTASection,
+} from "./landing-pediatric";
+
+type Edition = "adults" | "pediatrics";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-function NavBar() {
+function NavBar({ edition, setEdition }: { edition: Edition; setEdition: (e: Edition) => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { isSignedIn } = useUser();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-teal/10 shadow-sm">
-      <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 flex-shrink-0">
           <img src={`${basePath}/logo-main.png`} alt="NeuroVerse Logo" className="h-10 w-10 object-contain" />
           <div>
             <span className="font-bold text-lg">
               <span className="text-teal">neuro</span><span className="text-pink">verse</span>
             </span>
-            <div className="text-[9px] tracking-widest text-teal uppercase font-medium -mt-0.5">Cognitive Health Assessment</div>
+            <div className="text-[9px] tracking-widest text-teal uppercase font-medium -mt-0.5">
+              {edition === "pediatrics" ? "Junior · Ages 6–17" : "Cognitive Health Assessment"}
+            </div>
           </div>
+        </div>
+
+        {/* Edition switcher */}
+        <div className="hidden md:flex items-center bg-gray-100 rounded-full p-1 text-sm font-semibold">
+          <button
+            onClick={() => setEdition("adults")}
+            className={`px-4 py-1.5 rounded-full transition-all ${
+              edition === "adults"
+                ? "bg-teal text-white shadow-sm"
+                : "text-gray-500 hover:text-teal"
+            }`}
+          >
+            Adults
+          </button>
+          <button
+            onClick={() => setEdition("pediatrics")}
+            className={`px-4 py-1.5 rounded-full transition-all ${
+              edition === "pediatrics"
+                ? "bg-pink text-white shadow-sm"
+                : "text-gray-500 hover:text-pink"
+            }`}
+          >
+            Pediatrics
+          </button>
         </div>
 
         <nav className="hidden md:flex items-center gap-6">
@@ -39,7 +75,7 @@ function NavBar() {
             </Link>
           ) : (
             <Link href="/sign-up" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-teal/90 transition-all shadow-sm">
-              Begin Assessment
+              {edition === "pediatrics" ? "Child Assessment" : "Begin Assessment"}
             </Link>
           )}
         </nav>
@@ -51,6 +87,17 @@ function NavBar() {
 
       {menuOpen && (
         <div className="md:hidden bg-white border-t border-teal/10 px-6 py-4 flex flex-col gap-4">
+          {/* Mobile edition switcher */}
+          <div className="flex items-center bg-gray-100 rounded-full p-1 text-sm font-semibold w-fit">
+            <button
+              onClick={() => { setEdition("adults"); setMenuOpen(false); }}
+              className={`px-4 py-1.5 rounded-full transition-all ${edition === "adults" ? "bg-teal text-white" : "text-gray-500"}`}
+            >Adults</button>
+            <button
+              onClick={() => { setEdition("pediatrics"); setMenuOpen(false); }}
+              className={`px-4 py-1.5 rounded-full transition-all ${edition === "pediatrics" ? "bg-pink text-white" : "text-gray-500"}`}
+            >Pediatrics</button>
+          </div>
           <a href="#about" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>About</a>
           <a href="#how-it-works" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>How It Works</a>
           <a href="#assessments" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Assessments</a>
@@ -63,7 +110,9 @@ function NavBar() {
           ) : (
             <>
               <Link href="/sign-in" className="text-sm text-gray-600 hover:text-teal font-medium" onClick={() => setMenuOpen(false)}>Sign In</Link>
-              <Link href="/sign-up" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold w-fit" onClick={() => setMenuOpen(false)}>Begin Assessment</Link>
+              <Link href="/sign-up" className="bg-teal text-white px-5 py-2 rounded-full text-sm font-semibold w-fit" onClick={() => setMenuOpen(false)}>
+                {edition === "pediatrics" ? "Child Assessment" : "Begin Assessment"}
+              </Link>
             </>
           )}
         </div>
@@ -466,16 +515,38 @@ function CTASection() {
 }
 
 export default function LandingPage() {
+  const [edition, setEdition] = useState<Edition>("adults");
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [edition]);
+
+  const isPediatric = edition === "pediatrics";
+
   return (
     <div className="flex flex-col min-h-[100dvh]">
-      <NavBar />
+      <NavBar edition={edition} setEdition={setEdition} />
       <main className="flex-1">
-        <HeroSection />
-        <HowItWorksSection />
-        <FeaturesSection />
-        <AboutSection />
-        <DisclaimerSection />
-        <CTASection />
+        {isPediatric ? (
+          <>
+            <PediatricHeroSection />
+            <PediatricAgeGroupsSection />
+            <PediatricHowItWorksSection />
+            <PediatricAssessmentsSection />
+            <PediatricConditionsSection />
+            <DisclaimerSection />
+            <PediatricCTASection />
+          </>
+        ) : (
+          <>
+            <HeroSection />
+            <HowItWorksSection />
+            <FeaturesSection />
+            <AboutSection />
+            <DisclaimerSection />
+            <CTASection />
+          </>
+        )}
       </main>
       <footer className="bg-gray-900 text-gray-400 py-10">
         <div className="max-w-6xl mx-auto px-6">
