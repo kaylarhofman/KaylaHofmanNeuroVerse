@@ -28,6 +28,11 @@ interface GeneticFormState {
   ms: DiseaseEntry;
   huntingtons: DiseaseEntry;
   epilepsy: DiseaseEntry;
+  cerebralPalsy: DiseaseEntry;
+  developmentalDelay: DiseaseEntry;
+  adhd: DiseaseEntry;
+  dmd: DiseaseEntry;
+  autism: DiseaseEntry;
   headInjury: boolean;
   headInjuryDetails: string;
   hadGeneticTesting: boolean | null;
@@ -44,6 +49,11 @@ const defaultForm = (): GeneticFormState => ({
   ms: emptyDisease(),
   huntingtons: emptyDisease(),
   epilepsy: emptyDisease(),
+  cerebralPalsy: emptyDisease(),
+  developmentalDelay: emptyDisease(),
+  adhd: emptyDisease(),
+  dmd: emptyDisease(),
+  autism: emptyDisease(),
   headInjury: false,
   headInjuryDetails: "",
   hadGeneticTesting: null,
@@ -209,7 +219,7 @@ export default function AssessmentGenetic() {
     }
   }, [assessment, populated]);
 
-  const setDisease = (key: keyof Pick<GeneticFormState, "als" | "parkinsons" | "alzheimers" | "ms" | "huntingtons" | "epilepsy">) =>
+  const setDisease = (key: keyof Pick<GeneticFormState, "als" | "parkinsons" | "alzheimers" | "ms" | "huntingtons" | "epilepsy" | "cerebralPalsy" | "developmentalDelay" | "adhd" | "dmd" | "autism">) =>
     (entry: DiseaseEntry) => setForm(f => ({ ...f, [key]: entry }));
 
   const saveResult = useSaveGeneticFactors();
@@ -240,13 +250,18 @@ export default function AssessmentGenetic() {
 
   const alreadySaved = !!assessment?.geneticFactors;
 
-  const DISEASES: { key: keyof Pick<GeneticFormState, "als" | "parkinsons" | "alzheimers" | "ms" | "huntingtons" | "epilepsy">; title: string; subtitle?: string }[] = [
-    { key: "als",         title: "ALS (Amyotrophic Lateral Sclerosis)", subtitle: "Also known as Lou Gehrig's disease" },
-    { key: "parkinsons",  title: "Parkinson's Disease" },
-    { key: "alzheimers",  title: "Alzheimer's Disease" },
-    { key: "ms",          title: "Multiple Sclerosis (MS)" },
-    { key: "huntingtons", title: "Huntington's Disease" },
-    { key: "epilepsy",    title: "Epilepsy or Seizure Disorder" },
+  const DISEASES: { key: keyof Pick<GeneticFormState, "als" | "parkinsons" | "alzheimers" | "ms" | "huntingtons" | "epilepsy" | "cerebralPalsy" | "developmentalDelay" | "adhd" | "dmd" | "autism">; title: string; subtitle?: string; group?: string }[] = [
+    { key: "als",                title: "ALS (Amyotrophic Lateral Sclerosis)", subtitle: "Also known as Lou Gehrig's disease",           group: "adult" },
+    { key: "parkinsons",         title: "Parkinson's Disease",                                                                            group: "adult" },
+    { key: "alzheimers",         title: "Alzheimer's Disease",                                                                            group: "adult" },
+    { key: "ms",                 title: "Multiple Sclerosis (MS)",                                                                         group: "adult" },
+    { key: "huntingtons",        title: "Huntington's Disease",                                                                            group: "adult" },
+    { key: "epilepsy",           title: "Epilepsy or Seizure Disorder",                                                                    group: "shared" },
+    { key: "cerebralPalsy",      title: "Cerebral Palsy",                    subtitle: "Including spastic, dyskinetic, and ataxic types", group: "pediatric" },
+    { key: "developmentalDelay", title: "Developmental Delay",               subtitle: "Motor, language, cognitive, or social delay",     group: "pediatric" },
+    { key: "adhd",               title: "ADHD / Attention Deficit Disorder", subtitle: "Including inattentive and hyperactive types",      group: "pediatric" },
+    { key: "dmd",                title: "Duchenne Muscular Dystrophy (DMD)",  subtitle: "X-linked recessive muscular disorder",            group: "pediatric" },
+    { key: "autism",             title: "Autism Spectrum Disorder (ASD)",     subtitle: "Including Asperger syndrome",                     group: "pediatric" },
   ];
 
   return (
@@ -281,16 +296,31 @@ export default function AssessmentGenetic() {
               For each condition, tap to expand and select which family members have been diagnosed. Include parents, siblings, and grandparents.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
-            {DISEASES.map(({ key, title, subtitle }) => (
-              <DiseaseSection
-                key={key}
-                title={title}
-                subtitle={subtitle}
-                entry={form[key] as DiseaseEntry}
-                onChange={setDisease(key)}
-              />
-            ))}
+          <CardContent className="space-y-6">
+            <div className="space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1">Adult Neurological Conditions</p>
+              {DISEASES.filter(d => d.group === "adult" || d.group === "shared").map(({ key, title, subtitle }) => (
+                <DiseaseSection
+                  key={key}
+                  title={title}
+                  subtitle={subtitle}
+                  entry={form[key] as DiseaseEntry}
+                  onChange={setDisease(key)}
+                />
+              ))}
+            </div>
+            <div className="space-y-3 pt-2 border-t border-border">
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1 pt-2">Pediatric Neurological Conditions</p>
+              {DISEASES.filter(d => d.group === "pediatric").map(({ key, title, subtitle }) => (
+                <DiseaseSection
+                  key={key}
+                  title={title}
+                  subtitle={subtitle}
+                  entry={form[key] as DiseaseEntry}
+                  onChange={setDisease(key)}
+                />
+              ))}
+            </div>
           </CardContent>
         </Card>
 
