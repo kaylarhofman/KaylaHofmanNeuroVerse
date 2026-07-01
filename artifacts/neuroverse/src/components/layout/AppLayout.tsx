@@ -1,12 +1,15 @@
 import { Link, useLocation } from "wouter";
 import { useClerk, useUser } from "@clerk/react";
 import { LogOut, User, Activity } from "lucide-react";
+import { useEdition } from "@/contexts/edition";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { signOut } = useClerk();
   const { user } = useUser();
   const [location] = useLocation();
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const { edition, setEdition } = useEdition();
+  const isPediatric = edition === "pediatrics";
 
   const navItems = [
     { href: "/dashboard", label: "Dashboard", icon: Activity },
@@ -21,18 +24,45 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
           <Link href="/" className="flex items-center gap-2.5 outline-none">
             <img src={`${basePath}/logo-main.png`} alt="NeuroVerse" className="h-9 w-auto" />
-            <span
-              className="text-lg font-semibold tracking-tight font-playfair"
-              style={{
-                background: "linear-gradient(to right, #4DB8AF, #E8A0B4)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}
-            >
-              NeuroVerse
-            </span>
+            <div>
+              <span
+                className="text-lg font-semibold tracking-tight font-playfair block leading-tight"
+                style={{
+                  background: "linear-gradient(to right, #4DB8AF, #E8A0B4)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                }}
+              >
+                NeuroVerse
+              </span>
+              <span className="text-[9px] tracking-widest uppercase font-medium leading-none" style={{ color: isPediatric ? "#E8A0B4" : "#4DB8AF" }}>
+                {isPediatric ? "Junior · Ages 6–17" : "Adult Edition"}
+              </span>
+            </div>
           </Link>
+        </div>
+
+        {/* Edition switcher */}
+        <div className="px-4 pt-4 pb-2">
+          <div className="flex items-center bg-muted rounded-full p-1 text-xs font-semibold">
+            <button
+              onClick={() => setEdition("adults")}
+              className={`flex-1 py-1.5 rounded-full transition-all ${
+                !isPediatric ? "bg-[#4DB8AF] text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Adults
+            </button>
+            <button
+              onClick={() => setEdition("pediatrics")}
+              className={`flex-1 py-1.5 rounded-full transition-all ${
+                isPediatric ? "bg-[#E8A0B4] text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Pediatrics
+            </button>
+          </div>
         </div>
 
         {/* Nav */}
@@ -50,7 +80,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 }`}
                 style={
                   active
-                    ? { background: "linear-gradient(135deg, #4DB8AF, #7abfba)" }
+                    ? { background: isPediatric ? "linear-gradient(135deg, #E8A0B4, #d48fa0)" : "linear-gradient(135deg, #4DB8AF, #7abfba)" }
                     : {}
                 }
               >

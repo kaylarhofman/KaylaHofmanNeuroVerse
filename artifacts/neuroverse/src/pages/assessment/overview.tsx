@@ -4,17 +4,40 @@ import { Link, useLocation, useParams } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle2, ArrowRight, Mic, Footprints, MousePointerClick, Brain, Dna, AlertCircle, Sparkles } from "lucide-react";
+import { CheckCircle2, ArrowRight, Mic, Footprints, MousePointerClick, Brain, Dna, AlertCircle, Sparkles, BookOpen, Target } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useEdition } from "@/contexts/edition";
 
 const TEAL = "#4DB8AF";
 const PINK = "#E8A0B4";
+
+const ADULT_STEPS = [
+  { id: "voice",    title: "Voice & Speech",  desc: "Read a short passage aloud to assess vocal clarity.",       icon: Mic },
+  { id: "mobility", title: "Mobility & Gait",  desc: "Self-report your balance and movement coordination.",        icon: Footprints },
+  { id: "reaction", title: "Reaction Time",    desc: "A quick visual reflex test — 3 rounds.",                    icon: MousePointerClick },
+  { id: "memory",   title: "Memory Recall",    desc: "Test your short-term sequence memory — 3 rounds.",          icon: Brain },
+  { id: "genetic",  title: "Genetic Factors",  desc: "Update your family history and neurological risk markers.", icon: Dna },
+];
+
+const PEDIATRIC_STEPS = [
+  { id: "voice",    title: "Story Voice Challenge", desc: "Listen to a story prompt and respond aloud — AI analyzes speech clarity and language development.", icon: Mic },
+  { id: "mobility", title: "Movement Adventure",    desc: "Age-calibrated movement challenges that evaluate balance, coordination, and fine motor control.",   icon: Footprints },
+  { id: "reaction", title: "Bubble Pop Reaction",   desc: "Pop colorful bubbles to measure cognitive processing speed against age-matched benchmarks.",        icon: Target },
+  { id: "memory",   title: "Memory Quest Game",     desc: "Follow and repeat a sequence of colors and symbols — tests short-term memory and pattern recall.",   icon: Brain },
+  { id: "genetic",  title: "Parent Health History", desc: "Guardian-completed questionnaire covering milestones, medical history, and family risk factors.",    icon: Dna },
+  { id: "teacher",  title: "Teacher & Parent Input",desc: "Behavioral ratings and open-ended observations from guardians and teachers.",                        icon: BookOpen },
+];
 
 export default function AssessmentOverview() {
   const { id } = useParams();
   const assessmentId = parseInt(id || "0");
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
+  const { edition } = useEdition();
+  const isPediatric = edition === "pediatrics";
+
+  const steps = isPediatric ? PEDIATRIC_STEPS : ADULT_STEPS;
+  const totalSteps = steps.length;
 
   const { data: assessment, isLoading } = useGetAssessment(assessmentId, {
     query: { enabled: !!assessmentId, queryKey: getGetAssessmentQueryKey(assessmentId) }
@@ -28,7 +51,7 @@ export default function AssessmentOverview() {
         <div className="max-w-3xl mx-auto space-y-8">
           <Skeleton className="h-12 w-64" />
           <div className="space-y-4">
-            {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
+            {Array.from({ length: totalSteps }).map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
           </div>
         </div>
       </AppLayout>
@@ -42,16 +65,8 @@ export default function AssessmentOverview() {
     return null;
   }
 
-  const steps = [
-    { id: "voice",    title: "Voice & Speech",  desc: "Read a short passage aloud to assess vocal clarity.",       icon: Mic },
-    { id: "mobility", title: "Mobility & Gait",  desc: "Self-report your balance and movement coordination.",        icon: Footprints },
-    { id: "reaction", title: "Reaction Time",    desc: "A quick visual reflex test — 3 rounds.",                    icon: MousePointerClick },
-    { id: "memory",   title: "Memory Recall",    desc: "Test your short-term sequence memory — 3 rounds.",          icon: Brain },
-    { id: "genetic",  title: "Genetic Factors",  desc: "Update your family history and neurological risk markers.", icon: Dna },
-  ];
-
   const completedSteps = assessment.stepsCompleted || [];
-  const doneCount = completedSteps.length;
+  const doneCount = steps.filter(s => completedSteps.includes(s.id)).length;
   const allCompleted = steps.every(s => completedSteps.includes(s.id));
 
   const handleComplete = () => {
@@ -80,11 +95,11 @@ export default function AssessmentOverview() {
               backgroundClip: "text",
             }}
           >
-            Assessment Modules
+            {isPediatric ? "Child Assessment Modules" : "Assessment Modules"}
           </h1>
           <p className="text-muted-foreground mt-1">
-            {doneCount < 5
-              ? `Complete all 5 modules to unlock your report. (${doneCount} / 5 done)`
+            {doneCount < totalSteps
+              ? `Complete all ${totalSteps} modules to unlock your report. (${doneCount} / ${totalSteps} done)`
               : "All modules complete — generate your report below."}
           </p>
         </div>
@@ -93,13 +108,13 @@ export default function AssessmentOverview() {
         <div className="space-y-2">
           <div className="flex justify-between text-xs text-muted-foreground">
             <span>Progress</span>
-            <span>{doneCount} / 5</span>
+            <span>{doneCount} / {totalSteps}</span>
           </div>
           <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-500"
               style={{
-                width: `${(doneCount / 5) * 100}%`,
+                width: `${(doneCount / totalSteps) * 100}%`,
                 background: `linear-gradient(to right, ${TEAL}, ${PINK})`,
               }}
             />
@@ -108,7 +123,7 @@ export default function AssessmentOverview() {
 
         {/* Step cards */}
         <div className="space-y-3">
-          {steps.map((step, idx) => {
+          {steps.map((step) => {
             const isCompleted = completedSteps.includes(step.id);
             const Icon = step.icon;
 
@@ -123,9 +138,8 @@ export default function AssessmentOverview() {
                 )}
                 <CardContent className="p-5 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    {/* Step number / check */}
                     <div
-                      className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 text-white font-bold"
+                      className="w-12 h-12 rounded-full flex items-center justify-center shrink-0"
                       style={{
                         background: isCompleted
                           ? `linear-gradient(135deg, ${TEAL}, ${PINK})`
@@ -182,9 +196,11 @@ export default function AssessmentOverview() {
               </div>
             </div>
             <div>
-              <h3 className="text-2xl font-bold font-playfair">All 5 Modules Complete!</h3>
+              <h3 className="text-2xl font-bold font-playfair">All {totalSteps} Modules Complete!</h3>
               <p className="text-white/80 max-w-sm mx-auto mt-2 text-sm">
-                Your results are saved. Generate your full neurological health report now.
+                {isPediatric
+                  ? "Results saved. Generate your child's age-matched neurological report now."
+                  : "Your results are saved. Generate your full neurological health report now."}
               </p>
             </div>
             <Button
@@ -209,7 +225,10 @@ export default function AssessmentOverview() {
             style={{ background: `linear-gradient(135deg, ${TEAL}0a, ${PINK}0a)`, border: `1px dashed ${TEAL}55` }}
           >
             <p className="text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">{5 - doneCount} module{5 - doneCount !== 1 ? "s" : ""} remaining</span> — complete all to unlock your personalised report.
+              <span className="font-semibold text-foreground">
+                {totalSteps - doneCount} module{totalSteps - doneCount !== 1 ? "s" : ""} remaining
+              </span>{" "}
+              — complete all to unlock your personalised report.
             </p>
           </div>
         )}

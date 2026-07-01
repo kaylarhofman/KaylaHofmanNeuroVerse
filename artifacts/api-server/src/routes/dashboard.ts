@@ -95,7 +95,13 @@ async function getStepsCompleted(assessmentId: number): Promise<string[]> {
   const [memory] = await db.select().from(memoryResultsTable).where(eq(memoryResultsTable.assessmentId, assessmentId)).limit(1);
   if (memory) steps.push("memory");
   const [genetic] = await db.select().from(geneticFactorsTable).where(eq(geneticFactorsTable.assessmentId, assessmentId)).limit(1);
-  if (genetic) steps.push("genetic");
+  if (genetic) {
+    steps.push("genetic");
+    try {
+      const parsed = JSON.parse(genetic.familyHistoryOther ?? "{}");
+      if (parsed.__teacherInput) steps.push("teacher");
+    } catch {}
+  }
   return steps;
 }
 

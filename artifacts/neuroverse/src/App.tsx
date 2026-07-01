@@ -15,10 +15,12 @@ import AssessmentMobility from "./pages/assessment/mobility";
 import AssessmentReaction from "./pages/assessment/reaction";
 import AssessmentMemory from "./pages/assessment/memory";
 import AssessmentGenetic from "./pages/assessment/genetic";
+import AssessmentTeacher from "./pages/assessment/teacher";
 import AssessmentReport from "./pages/assessment/report";
 import NotFound from "./pages/not-found";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { EditionProvider } from "@/contexts/edition";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -226,6 +228,7 @@ function ClerkProviderWithRoutes() {
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
     >
       <QueryClientProvider client={queryClient}>
+        <EditionProvider>
         <TooltipProvider>
           <ClerkAuthTokenSyncer />
           <ClerkQueryClientCacheInvalidator />
@@ -262,6 +265,9 @@ function ClerkProviderWithRoutes() {
             <Route path="/assessment/:id/genetic">
               <ProtectedRoute component={AssessmentGenetic} />
             </Route>
+            <Route path="/assessment/:id/teacher">
+              <ProtectedRoute component={AssessmentTeacher} />
+            </Route>
             <Route path="/assessment/:id/report">
               <ProtectedRoute component={AssessmentReport} />
             </Route>
@@ -270,6 +276,7 @@ function ClerkProviderWithRoutes() {
           </Switch>
           <Toaster />
         </TooltipProvider>
+        </EditionProvider>
       </QueryClientProvider>
     </ClerkProvider>
   );
