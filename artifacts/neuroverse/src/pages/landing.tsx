@@ -529,11 +529,14 @@ export default function LandingPage() {
 
   const handleBegin = () => {
     if (isSignedIn) {
-      createAssessment.mutate(undefined, {
-        onSuccess: (newAssessment) => {
-          setLocation(`/assessment/${newAssessment.id}`);
-        },
-      });
+      createAssessment.mutate(
+        { data: { edition: isPediatric ? "pediatrics" : "adults" } },
+        {
+          onSuccess: (newAssessment) => {
+            setLocation(`/assessment/${newAssessment.id}`);
+          },
+        }
+      );
     } else {
       setLocation("/sign-up");
     }

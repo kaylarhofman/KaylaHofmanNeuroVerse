@@ -35,6 +35,14 @@ export const AssessmentStatus = {
   completed: 'completed',
 } as const;
 
+export type AssessmentEdition = typeof AssessmentEdition[keyof typeof AssessmentEdition];
+
+
+export const AssessmentEdition = {
+  adults: 'adults',
+  pediatrics: 'pediatrics',
+} as const;
+
 /**
  * @nullable
  */
@@ -51,6 +59,7 @@ export interface Assessment {
   id: number;
   userId: number;
   status: AssessmentStatus;
+  edition: AssessmentEdition;
   /** @nullable */
   riskLevel?: AssessmentRiskLevel;
   /** @nullable */
@@ -67,6 +76,14 @@ export type AssessmentDetailStatus = typeof AssessmentDetailStatus[keyof typeof 
 export const AssessmentDetailStatus = {
   in_progress: 'in_progress',
   completed: 'completed',
+} as const;
+
+export type AssessmentDetailEdition = typeof AssessmentDetailEdition[keyof typeof AssessmentDetailEdition];
+
+
+export const AssessmentDetailEdition = {
+  adults: 'adults',
+  pediatrics: 'pediatrics',
 } as const;
 
 /**
@@ -144,6 +161,7 @@ export interface AssessmentDetail {
   id: number;
   userId: number;
   status: AssessmentDetailStatus;
+  edition: AssessmentDetailEdition;
   /** @nullable */
   riskLevel?: AssessmentDetailRiskLevel;
   /** @nullable */
@@ -269,4 +287,16 @@ export interface DashboardSummary {
   /** @nullable */
   lastAssessmentDate?: string | null;
 }
+
+export type CreateAssessmentBodyEdition = typeof CreateAssessmentBodyEdition[keyof typeof CreateAssessmentBodyEdition];
+
+
+export const CreateAssessmentBodyEdition = {
+  adults: 'adults',
+  pediatrics: 'pediatrics',
+} as const;
+
+export type CreateAssessmentBody = {
+  edition?: CreateAssessmentBodyEdition;
+};
 

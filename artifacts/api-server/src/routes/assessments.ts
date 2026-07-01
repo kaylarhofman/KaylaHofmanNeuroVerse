@@ -100,6 +100,7 @@ router.get("/", requireAuth, async (req: AuthRequest, res) => {
         id: a.id,
         userId: a.userId,
         status: a.status,
+        edition: a.edition,
         riskLevel: a.riskLevel ?? null,
         overallScore: a.overallScore ?? null,
         completedAt: a.completedAt?.toISOString() ?? null,
@@ -119,15 +120,17 @@ router.get("/", requireAuth, async (req: AuthRequest, res) => {
 router.post("/", requireAuth, async (req: AuthRequest, res) => {
   try {
     const user = await getOrCreateUser(req.clerkUserId!);
+    const edition = req.body?.edition === "pediatrics" ? "pediatrics" : "adults";
     const [assessment] = await db
       .insert(assessmentsTable)
-      .values({ userId: user.id, status: "in_progress" })
+      .values({ userId: user.id, status: "in_progress", edition })
       .returning();
 
     res.status(201).json({
       id: assessment.id,
       userId: assessment.userId,
       status: assessment.status,
+      edition: assessment.edition,
       riskLevel: null,
       overallScore: null,
       completedAt: null,
@@ -165,6 +168,7 @@ router.get("/:id", requireAuth, async (req: AuthRequest, res) => {
       id: assessment.id,
       userId: assessment.userId,
       status: assessment.status,
+      edition: assessment.edition,
       riskLevel: assessment.riskLevel ?? null,
       overallScore: assessment.overallScore ?? null,
       completedAt: assessment.completedAt?.toISOString() ?? null,

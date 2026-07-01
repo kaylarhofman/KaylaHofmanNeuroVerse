@@ -55,6 +55,7 @@ export const ListAssessmentsResponseItem = zod.object({
   "id": zod.number(),
   "userId": zod.number(),
   "status": zod.enum(['in_progress', 'completed']),
+  "edition": zod.enum(['adults', 'pediatrics']),
   "riskLevel": zod.union([zod.literal('low'),zod.literal('moderate'),zod.literal('high'),zod.literal(null)]).nullish(),
   "overallScore": zod.number().nullish(),
   "completedAt": zod.string().nullish(),
@@ -62,6 +63,14 @@ export const ListAssessmentsResponseItem = zod.object({
   "stepsCompleted": zod.array(zod.string())
 })
 export const ListAssessmentsResponse = zod.array(ListAssessmentsResponseItem)
+
+
+/**
+ * @summary Create a new assessment session
+ */
+export const CreateAssessmentBody = zod.object({
+  "edition": zod.enum(['adults', 'pediatrics']).optional()
+})
 
 
 /**
@@ -75,6 +84,7 @@ export const GetAssessmentResponse = zod.object({
   "id": zod.number(),
   "userId": zod.number(),
   "status": zod.enum(['in_progress', 'completed']),
+  "edition": zod.enum(['adults', 'pediatrics']),
   "riskLevel": zod.union([zod.literal('low'),zod.literal('moderate'),zod.literal('high'),zod.literal(null)]).nullish(),
   "overallScore": zod.number().nullish(),
   "completedAt": zod.string().nullish(),
@@ -363,6 +373,7 @@ export const GetRecentAssessmentsResponseItem = zod.object({
   "id": zod.number(),
   "userId": zod.number(),
   "status": zod.enum(['in_progress', 'completed']),
+  "edition": zod.enum(['adults', 'pediatrics']),
   "riskLevel": zod.union([zod.literal('low'),zod.literal('moderate'),zod.literal('high'),zod.literal(null)]).nullish(),
   "overallScore": zod.number().nullish(),
   "completedAt": zod.string().nullish(),

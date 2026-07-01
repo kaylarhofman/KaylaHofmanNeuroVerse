@@ -23,6 +23,7 @@ import type {
   Assessment,
   AssessmentDetail,
   AssessmentReport,
+  CreateAssessmentBody,
   DashboardSummary,
   GeneticFactors,
   GeneticFactorsInput,
@@ -364,14 +365,15 @@ export const getCreateAssessmentUrl = () => {
 /**
  * @summary Create a new assessment session
  */
-export const createAssessment = async ( options?: RequestInit): Promise<Assessment> => {
+export const createAssessment = async (createAssessmentBody?: CreateAssessmentBody, options?: RequestInit): Promise<Assessment> => {
 
   return customFetch<Assessment>(getCreateAssessmentUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      createAssessmentBody,)
   }
 );}
 
@@ -379,8 +381,8 @@ export const createAssessment = async ( options?: RequestInit): Promise<Assessme
 
 
 export const getCreateAssessmentMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAssessment>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createAssessment>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAssessment>>, TError,{data?: BodyType<CreateAssessmentBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAssessment>>, TError,{data?: BodyType<CreateAssessmentBody>}, TContext> => {
 
 const mutationKey = ['createAssessment'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -392,10 +394,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAssessment>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAssessment>>, {data?: BodyType<CreateAssessmentBody>}> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  createAssessment(requestOptions)
+          return  createAssessment(data,requestOptions)
         }
 
 
@@ -406,18 +408,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type CreateAssessmentMutationResult = NonNullable<Awaited<ReturnType<typeof createAssessment>>>
-
+    export type CreateAssessmentMutationBody = BodyType<CreateAssessmentBody> | undefined
     export type CreateAssessmentMutationError = ErrorType<unknown>
 
     /**
  * @summary Create a new assessment session
  */
 export const useCreateAssessment = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAssessment>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAssessment>>, TError,{data?: BodyType<CreateAssessmentBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createAssessment>>,
         TError,
-        void,
+        {data?: BodyType<CreateAssessmentBody>},
         TContext
       > => {
       return useMutation(getCreateAssessmentMutationOptions(options));

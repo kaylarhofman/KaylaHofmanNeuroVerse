@@ -8,12 +8,16 @@
 
 export * from './assessment';
 export * from './assessmentDetail';
+export * from './assessmentDetailEdition';
 export * from './assessmentDetailRiskLevel';
 export * from './assessmentDetailStatus';
+export * from './assessmentEdition';
 export * from './assessmentReport';
 export * from './assessmentReportRiskLevel';
 export * from './assessmentRiskLevel';
 export * from './assessmentStatus';
+export * from './createAssessmentBody';
+export * from './createAssessmentBodyEdition';
 export * from './dashboardSummary';
 export * from './dashboardSummaryRiskTrend';
 export * from './geneticFactors';

@@ -7,17 +7,23 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Brain, Activity, Clock, TrendingUp, CheckCircle2 } from "lucide-react";
 import { format } from "date-fns";
+import { useEdition } from "@/contexts/edition";
 
 export default function DashboardPage() {
   const [, setLocation] = useLocation();
+  const { edition } = useEdition();
+  const isPediatric = edition === "pediatrics";
+
   const { data: summary, isLoading: loadingSummary } = useGetDashboardSummary({
     query: { queryKey: getGetDashboardSummaryQueryKey() }
   });
-  const { data: assessments, isLoading: loadingAssessments } = useListAssessments();
+  const { data: allAssessments, isLoading: loadingAssessments } = useListAssessments();
   const createAssessment = useCreateAssessment();
 
+  const assessments = allAssessments?.filter(a => a.edition === edition);
+
   const handleCreateAssessment = () => {
-    createAssessment.mutate(undefined, {
+    createAssessment.mutate({ data: { edition } }, {
       onSuccess: (newAssessment) => {
         setLocation(`/assessment/${newAssessment.id}`);
       }
@@ -83,7 +89,9 @@ export default function DashboardPage() {
             >
               Dashboard
             </h1>
-            <p className="text-muted-foreground mt-1">Your neurological health at a glance.</p>
+            <p className="text-muted-foreground mt-1">
+              {isPediatric ? "Pediatric assessments at a glance." : "Your neurological health at a glance."}
+            </p>
           </div>
           <Button
             onClick={handleCreateAssessment}
@@ -161,7 +169,7 @@ export default function DashboardPage() {
                         {assessment.status === "in_progress" && (
                           <>
                             <span>&bull;</span>
-                            <span>{assessment.stepsCompleted.length} / 5 steps done</span>
+                            <span>{assessment.stepsCompleted.length} / {assessment.edition === "pediatrics" ? 6 : 5} steps done</span>
                           </>
                         )}
                       </div>
@@ -192,9 +200,13 @@ export default function DashboardPage() {
               >
                 <Activity className="w-7 h-7 text-teal" />
               </div>
-              <h3 className="text-xl font-semibold font-playfair">No assessments yet</h3>
+              <h3 className="text-xl font-semibold font-playfair">
+                {isPediatric ? "No pediatric assessments yet" : "No assessments yet"}
+              </h3>
               <p className="text-muted-foreground max-w-sm mx-auto text-sm">
-                Start your first assessment to begin tracking your brain health and receive personalized insights.
+                {isPediatric
+                  ? "Start your child's first assessment to begin tracking neurological development."
+                  : "Start your first assessment to begin tracking your brain health and receive personalized insights."}
               </p>
               <Button
                 onClick={handleCreateAssessment}

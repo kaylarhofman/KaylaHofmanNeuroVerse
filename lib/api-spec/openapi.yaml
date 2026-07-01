@@ -80,6 +80,16 @@ paths:
       operationId: createAssessment
       tags: [assessments]
       summary: Create a new assessment session
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                edition:
+                  type: string
+                  enum: [adults, pediatrics]
       responses:
         "201":
           description: Created assessment
@@ -365,6 +375,9 @@ components:
         status:
           type: string
           enum: [in_progress, completed]
+        edition:
+          type: string
+          enum: [adults, pediatrics]
         riskLevel:
           type: ["string", "null"]
           enum: [low, moderate, high, null]
@@ -382,6 +395,7 @@ components:
         - id
         - userId
         - status
+        - edition
         - createdAt
         - stepsCompleted
 
@@ -395,6 +409,9 @@ components:
         status:
           type: string
           enum: [in_progress, completed]
+        edition:
+          type: string
+          enum: [adults, pediatrics]
         riskLevel:
           type: ["string", "null"]
           enum: [low, moderate, high, null]
@@ -422,6 +439,7 @@ components:
         - id
         - userId
         - status
+        - edition
         - createdAt
         - stepsCompleted
 

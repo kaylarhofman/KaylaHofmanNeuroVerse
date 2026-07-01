@@ -7,6 +7,7 @@ export const assessmentsTable = pgTable("assessments", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
   status: text("status").notNull().default("in_progress"),
+  edition: text("edition").notNull().default("adults"),
   riskLevel: text("risk_level"),
   overallScore: real("overall_score"),
   completedAt: timestamp("completed_at", { withTimezone: true }),

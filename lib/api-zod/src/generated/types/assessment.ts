@@ -5,6 +5,7 @@
  * NeuroVerse API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { AssessmentEdition } from './assessmentEdition';
 import type { AssessmentRiskLevel } from './assessmentRiskLevel';
 import type { AssessmentStatus } from './assessmentStatus';
 
@@ -12,6 +13,7 @@ export interface Assessment {
   id: number;
   userId: number;
   status: AssessmentStatus;
+  edition: AssessmentEdition;
   /** @nullable */
   riskLevel?: AssessmentRiskLevel;
   /** @nullable */
