@@ -36,7 +36,7 @@ const ageGroups = [
   },
 ];
 
-export function PediatricHeroSection() {
+export function PediatricHeroSection({ onBegin }: { onBegin?: () => void }) {
   return (
     <section id="about" className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-white via-teal/5 to-pink/10 pt-20">
       <div className="absolute top-20 right-10 w-72 h-72 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
@@ -58,9 +58,9 @@ export function PediatricHeroSection() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">
-            <Link href="/sign-up" className="flex items-center justify-center gap-2 bg-teal text-white px-8 py-4 rounded-full font-semibold text-base hover:bg-teal/90 transition-all shadow-lg hover:shadow-xl">
+            <button onClick={onBegin} className="flex items-center justify-center gap-2 bg-teal text-white px-8 py-4 rounded-full font-semibold text-base hover:bg-teal/90 transition-all shadow-lg hover:shadow-xl">
               Begin Child Assessment <ChevronRight className="w-4 h-4" />
-            </Link>
+            </button>
             <a href="#how-it-works" className="flex items-center justify-center gap-2 border-2 border-teal/30 text-teal px-8 py-4 rounded-full font-semibold text-base hover:bg-teal/5 transition-all">
               Learn More
             </a>
@@ -481,7 +481,7 @@ export function PediatricConditionsSection() {
   );
 }
 
-export function PediatricCTASection() {
+export function PediatricCTASection({ onBegin }: { onBegin?: () => void }) {
   return (
     <section className="py-24 bg-gradient-to-br from-teal to-teal/80 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl" />
@@ -493,9 +493,9 @@ export function PediatricCTASection() {
         <p className="text-white/80 text-lg mb-10 leading-relaxed">
           Give your child the advantage of early neurological monitoring — before delays become deficits.
         </p>
-        <Link href="/sign-up" className="inline-flex items-center gap-2 bg-white text-teal px-10 py-4 rounded-full font-bold text-base hover:bg-white/90 transition-all shadow-xl hover:shadow-2xl hover:scale-105">
+        <button onClick={onBegin} className="inline-flex items-center gap-2 bg-white text-teal px-10 py-4 rounded-full font-bold text-base hover:bg-white/90 transition-all shadow-xl hover:shadow-2xl hover:scale-105">
           Begin Child Assessment <ChevronRight className="w-5 h-5" />
-        </Link>
+        </button>
       </div>
     </section>
   );

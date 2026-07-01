@@ -1,6 +1,7 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useState, useEffect } from "react";
-import { useUser } from "@clerk/react";
+import { useUser, useAuth } from "@clerk/react";
+import { useCreateAssessment } from "@workspace/api-client-react";
 import {
   Brain, Mic, Footprints, MousePointerClick, Dna,
   FileText, Share2, TrendingUp, Shield, Zap, Menu, X,
@@ -121,7 +122,7 @@ function NavBar({ edition, setEdition }: { edition: Edition; setEdition: (e: Edi
   );
 }
 
-function HeroSection() {
+function HeroSection({ onBegin }: { onBegin?: () => void }) {
   return (
     <section id="about" className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-white via-teal/5 to-pink/10 pt-20">
       <div className="absolute top-20 right-10 w-72 h-72 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
@@ -144,9 +145,9 @@ function HeroSection() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">
-            <Link href="/sign-up" className="flex items-center justify-center gap-2 bg-teal text-white px-8 py-4 rounded-full font-semibold text-base hover:bg-teal/90 transition-all shadow-lg hover:shadow-xl">
+            <button onClick={onBegin} className="flex items-center justify-center gap-2 bg-teal text-white px-8 py-4 rounded-full font-semibold text-base hover:bg-teal/90 transition-all shadow-lg hover:shadow-xl">
               Begin Your Assessment <ChevronRight className="w-4 h-4" />
-            </Link>
+            </button>
             <a href="#how-it-works" className="flex items-center justify-center gap-2 border-2 border-teal/30 text-teal px-8 py-4 rounded-full font-semibold text-base hover:bg-teal/5 transition-all">
               Learn More
             </a>
@@ -494,7 +495,7 @@ function DisclaimerSection() {
   );
 }
 
-function CTASection() {
+function CTASection({ onBegin }: { onBegin?: () => void }) {
   return (
     <section className="py-24 bg-gradient-to-br from-teal to-teal/80 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl" />
@@ -506,9 +507,9 @@ function CTASection() {
         <p className="text-white/80 text-lg mb-10 leading-relaxed">
           Take your first step toward understanding your neurological health today.
         </p>
-        <Link href="/sign-up" className="inline-flex items-center gap-2 bg-white text-teal px-10 py-4 rounded-full font-bold text-base hover:bg-white/90 transition-all shadow-xl hover:shadow-2xl hover:scale-105">
+        <button onClick={onBegin} className="inline-flex items-center gap-2 bg-white text-teal px-10 py-4 rounded-full font-bold text-base hover:bg-white/90 transition-all shadow-xl hover:shadow-2xl hover:scale-105">
           Begin Your Assessment <ChevronRight className="w-5 h-5" />
-        </Link>
+        </button>
       </div>
     </section>
   );
@@ -516,6 +517,9 @@ function CTASection() {
 
 export default function LandingPage() {
   const [edition, setEdition] = useState<Edition>("adults");
+  const { isSignedIn } = useAuth();
+  const [, setLocation] = useLocation();
+  const createAssessment = useCreateAssessment();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -523,28 +527,40 @@ export default function LandingPage() {
 
   const isPediatric = edition === "pediatrics";
 
+  const handleBegin = () => {
+    if (isSignedIn) {
+      createAssessment.mutate(undefined, {
+        onSuccess: (newAssessment) => {
+          setLocation(`/assessment/${newAssessment.id}`);
+        },
+      });
+    } else {
+      setLocation("/sign-up");
+    }
+  };
+
   return (
     <div className="flex flex-col min-h-[100dvh]">
       <NavBar edition={edition} setEdition={setEdition} />
       <main className="flex-1">
         {isPediatric ? (
           <>
-            <PediatricHeroSection />
+            <PediatricHeroSection onBegin={handleBegin} />
             <PediatricAgeGroupsSection />
             <PediatricHowItWorksSection />
             <PediatricAssessmentsSection />
             <PediatricConditionsSection />
             <DisclaimerSection />
-            <PediatricCTASection />
+            <PediatricCTASection onBegin={handleBegin} />
           </>
         ) : (
           <>
-            <HeroSection />
+            <HeroSection onBegin={handleBegin} />
             <HowItWorksSection />
             <FeaturesSection />
             <AboutSection />
             <DisclaimerSection />
-            <CTASection />
+            <CTASection onBegin={handleBegin} />
           </>
         )}
       </main>
