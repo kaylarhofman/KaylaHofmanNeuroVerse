@@ -10,13 +10,19 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Mic, MicOff, AlertCircle, CheckCircle2, RotateCcw, Loader2 } from "lucide-react";
 import { computeVoiceScores, type RecordingSnapshot } from "@/lib/voiceAnalysis";
 
+import { useEdition } from "@/contexts/edition";
+
 const FFT_SIZE = 2048;
 const SNAPSHOT_INTERVAL_MS = 80;
-const PASSAGE = "The quick brown fox jumps over the lazy dog. She sells seashells by the seashore. Peter Piper picked a peck of pickled peppers.";
+const ADULT_PASSAGE = "The quick brown fox jumps over the lazy dog. She sells seashells by the seashore. Peter Piper picked a peck of pickled peppers.";
+const PEDIATRIC_PASSAGE = "Once upon a time, a little dragon named Pip loved to collect rainbow-colored stones by the sparkling river. Every morning, Pip would fly over the green hills and count every cloud in the bright blue sky.";
 
 type RecordState = "idle" | "recording" | "analyzing" | "done";
 
 export default function AssessmentVoice() {
+  const { edition } = useEdition();
+  const isPediatric = edition === "pediatrics";
+  const PASSAGE = isPediatric ? PEDIATRIC_PASSAGE : ADULT_PASSAGE;
   const { id } = useParams();
   const assessmentId = parseInt(id || "0");
   const [, setLocation] = useLocation();
@@ -191,9 +197,13 @@ export default function AssessmentVoice() {
               className="text-3xl font-bold font-playfair"
               style={{ background: "linear-gradient(to right, #4DB8AF, #E8A0B4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}
             >
-              Voice & Speech
+              {isPediatric ? "Story Voice Challenge" : "Voice & Speech"}
             </h1>
-            <p className="text-muted-foreground mt-1">Read the passage aloud, then record yourself. AI analysis will score your clarity and tone.</p>
+            <p className="text-muted-foreground mt-1">
+              {isPediatric
+                ? "Read the story aloud in your clearest voice — the app will listen and score speech clarity and language rhythm."
+                : "Read the passage aloud, then record yourself. AI analysis will score your clarity and tone."}
+            </p>
           </div>
           {alreadySaved && (
             <span className="flex items-center gap-1.5 text-sm text-green-600 bg-green-50 border border-green-200 px-3 py-1 rounded-full shrink-0">
@@ -205,8 +215,12 @@ export default function AssessmentVoice() {
         {/* Passage */}
         <Card>
           <CardHeader>
-            <CardTitle>Reading Passage</CardTitle>
-            <CardDescription>Read this text clearly and at a natural pace — then record yourself below.</CardDescription>
+            <CardTitle>{isPediatric ? "📖 Story Prompt" : "Reading Passage"}</CardTitle>
+            <CardDescription>
+              {isPediatric
+                ? "Read this story out loud in your best, clearest voice — then record yourself below!"
+                : "Read this text clearly and at a natural pace — then record yourself below."}
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="bg-muted p-6 rounded-lg text-base font-serif leading-relaxed border">
@@ -218,18 +232,26 @@ export default function AssessmentVoice() {
         {/* Recording */}
         <Card>
           <CardHeader>
-            <CardTitle>Voice Recording</CardTitle>
-            <CardDescription>Record yourself reading the passage. The app will automatically analyze your vocal clarity and tone stability.</CardDescription>
+            <CardTitle>{isPediatric ? "🎙️ Record Your Voice" : "Voice Recording"}</CardTitle>
+            <CardDescription>
+              {isPediatric
+                ? "Press the button below and read the story out loud. The app will listen and score how clearly you spoke!"
+                : "Record yourself reading the passage. The app will automatically analyze your vocal clarity and tone stability."}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             {recordState === "idle" && (
               <div className="flex flex-col items-center gap-4 py-4">
                 <div className="w-20 h-20 rounded-full bg-teal/10 flex items-center justify-center">
-                  <Mic className="w-9 h-9 text-teal" />
+                  {isPediatric ? <span className="text-4xl">🎤</span> : <Mic className="w-9 h-9 text-teal" />}
                 </div>
-                <p className="text-sm text-muted-foreground text-center">Click below to start recording. Allow microphone access when prompted.</p>
+                <p className="text-sm text-muted-foreground text-center">
+                  {isPediatric
+                    ? "Tap the button and read the story above out loud. Allow microphone access when asked!"
+                    : "Click below to start recording. Allow microphone access when prompted."}
+                </p>
                 <Button onClick={startRecording} className="gap-2 px-8">
-                  <Mic className="w-4 h-4" /> Start Recording
+                  <Mic className="w-4 h-4" /> {isPediatric ? "Start Reading!" : "Start Recording"}
                 </Button>
               </div>
             )}
@@ -239,15 +261,17 @@ export default function AssessmentVoice() {
                 <div className="relative w-20 h-20">
                   <div className="absolute inset-0 rounded-full bg-red-100 animate-ping opacity-60" />
                   <div className="relative w-20 h-20 rounded-full bg-red-500 flex items-center justify-center">
-                    <Mic className="w-9 h-9 text-white" />
+                    {isPediatric ? <span className="text-3xl">📢</span> : <Mic className="w-9 h-9 text-white" />}
                   </div>
                 </div>
                 <div className="text-2xl font-mono font-semibold text-red-500">
                   {formatTime(recordingSeconds)}
                 </div>
-                <p className="text-sm text-muted-foreground">Recording… read the passage clearly.</p>
+                <p className="text-sm text-muted-foreground">
+                  {isPediatric ? "Keep reading — you're doing great! 🌟" : "Recording… read the passage clearly."}
+                </p>
                 <Button variant="destructive" onClick={stopRecording} className="gap-2 px-8">
-                  <MicOff className="w-4 h-4" /> Stop Recording
+                  <MicOff className="w-4 h-4" /> {isPediatric ? "Done Reading!" : "Stop Recording"}
                 </Button>
               </div>
             )}
@@ -283,7 +307,7 @@ export default function AssessmentVoice() {
         {/* Scores */}
         <Card>
           <CardHeader>
-            <CardTitle>Analysis Results</CardTitle>
+            <CardTitle>{isPediatric ? "🏆 Your Speech Score" : "Analysis Results"}</CardTitle>
             <CardDescription>
               {recordState === "done"
                 ? "Scores auto-populated from your recording."
@@ -310,16 +334,16 @@ export default function AssessmentVoice() {
             </div>
 
             <div className="space-y-4">
-              <Label>Overall Self-Rating (Stars)</Label>
+              <Label>{isPediatric ? "How clearly did you read today? ⭐" : "Overall Self-Rating (Stars)"}</Label>
               <div className="flex gap-2">
                 {[1, 2, 3, 4, 5].map(star => (
                   <button
                     key={star}
                     type="button"
                     onClick={() => setSelfRating(star)}
-                    className={`p-2 rounded-md border ${selfRating >= star ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-muted"}`}
+                    className={`p-2 rounded-md border text-lg ${selfRating >= star ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-muted"}`}
                   >
-                    ★
+                    {isPediatric ? "⭐" : "★"}
                   </button>
                 ))}
               </div>

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, AlertCircle, CheckCircle2, ChevronDown, ChevronUp } from "lucide-react";
+import { useEdition } from "@/contexts/edition";
 
 const RELATIVES = [
   "Mother", "Father", "Sister", "Brother",
@@ -182,6 +183,8 @@ function DiseaseSection({ title, subtitle, entry, onChange }: DiseaseSectionProp
 // ── Main page ───────────────────────────────────────────────────────────────
 
 export default function AssessmentGenetic() {
+  const { edition } = useEdition();
+  const isPediatric = edition === "pediatrics";
   const { id } = useParams();
   const assessmentId = parseInt(id || "0");
   const [, setLocation] = useLocation();
@@ -277,9 +280,13 @@ export default function AssessmentGenetic() {
               className="text-3xl font-bold font-playfair"
               style={{ background: "linear-gradient(to right, #4DB8AF, #E8A0B4)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}
             >
-              Genetic Risk Factors
+              {isPediatric ? "Parent Health History" : "Genetic Risk Factors"}
             </h1>
-            <p className="text-muted-foreground mt-1">This information is confidential and only used to generate your neurological risk report.</p>
+            <p className="text-muted-foreground mt-1">
+              {isPediatric
+                ? "This section is for a parent or guardian to complete. Select any neurological conditions present in the child's family."
+                : "This information is confidential and only used to generate your neurological risk report."}
+            </p>
           </div>
           {alreadySaved && (
             <span className="flex items-center gap-1.5 text-sm text-green-600 bg-green-50 border border-green-200 px-3 py-1 rounded-full shrink-0">
@@ -291,44 +298,57 @@ export default function AssessmentGenetic() {
         {/* Family history per disease */}
         <Card>
           <CardHeader>
-            <CardTitle>Family History by Condition</CardTitle>
+            <CardTitle>{isPediatric ? "Family History by Condition" : "Family History by Condition"}</CardTitle>
             <CardDescription>
-              For each condition, tap to expand and select which family members have been diagnosed. Include parents, siblings, and grandparents.
+              {isPediatric
+                ? "For each condition, expand and select which family members have been diagnosed. This helps calibrate your child's neurological risk profile."
+                : "For each condition, tap to expand and select which family members have been diagnosed. Include parents, siblings, and grandparents."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1">Adult Neurological Conditions</p>
-              {DISEASES.filter(d => d.group === "adult" || d.group === "shared").map(({ key, title, subtitle }) => (
-                <DiseaseSection
-                  key={key}
-                  title={title}
-                  subtitle={subtitle}
-                  entry={form[key] as DiseaseEntry}
-                  onChange={setDisease(key)}
-                />
-              ))}
-            </div>
-            <div className="space-y-3 pt-2 border-t border-border">
-              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1 pt-2">Pediatric Neurological Conditions</p>
-              {DISEASES.filter(d => d.group === "pediatric").map(({ key, title, subtitle }) => (
-                <DiseaseSection
-                  key={key}
-                  title={title}
-                  subtitle={subtitle}
-                  entry={form[key] as DiseaseEntry}
-                  onChange={setDisease(key)}
-                />
-              ))}
-            </div>
+            {isPediatric ? (
+              <>
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1">Pediatric Neurological Conditions</p>
+                  {DISEASES.filter(d => d.group === "pediatric").map(({ key, title, subtitle }) => (
+                    <DiseaseSection key={key} title={title} subtitle={subtitle} entry={form[key] as DiseaseEntry} onChange={setDisease(key)} />
+                  ))}
+                </div>
+                <div className="space-y-3 pt-2 border-t border-border">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1 pt-2">Adult Neurological Conditions</p>
+                  {DISEASES.filter(d => d.group === "adult" || d.group === "shared").map(({ key, title, subtitle }) => (
+                    <DiseaseSection key={key} title={title} subtitle={subtitle} entry={form[key] as DiseaseEntry} onChange={setDisease(key)} />
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1">Adult Neurological Conditions</p>
+                  {DISEASES.filter(d => d.group === "adult" || d.group === "shared").map(({ key, title, subtitle }) => (
+                    <DiseaseSection key={key} title={title} subtitle={subtitle} entry={form[key] as DiseaseEntry} onChange={setDisease(key)} />
+                  ))}
+                </div>
+                <div className="space-y-3 pt-2 border-t border-border">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground px-1 pt-2">Pediatric Neurological Conditions</p>
+                  {DISEASES.filter(d => d.group === "pediatric").map(({ key, title, subtitle }) => (
+                    <DiseaseSection key={key} title={title} subtitle={subtitle} entry={form[key] as DiseaseEntry} onChange={setDisease(key)} />
+                  ))}
+                </div>
+              </>
+            )}
           </CardContent>
         </Card>
 
         {/* Head injury */}
         <Card>
           <CardHeader>
-            <CardTitle>Personal Head Injury History</CardTitle>
-            <CardDescription>Significant head trauma in your own medical history (TBI, concussion, etc.)</CardDescription>
+            <CardTitle>{isPediatric ? "Child's Head Injury History" : "Personal Head Injury History"}</CardTitle>
+            <CardDescription>
+              {isPediatric
+                ? "Has the child experienced significant head trauma? (TBI, concussion, serious fall, etc.)"
+                : "Significant head trauma in your own medical history (TBI, concussion, etc.)"}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex gap-3">
@@ -366,8 +386,12 @@ export default function AssessmentGenetic() {
         {/* Genetic testing */}
         <Card>
           <CardHeader>
-            <CardTitle>Genetic Testing</CardTitle>
-            <CardDescription>Have you personally undergone any genetic or genomic testing?</CardDescription>
+            <CardTitle>{isPediatric ? "Genetic Testing" : "Genetic Testing"}</CardTitle>
+            <CardDescription>
+              {isPediatric
+                ? "Has the child undergone any genetic or chromosomal testing? (e.g. karyotyping, gene panel, chromosomal microarray)"
+                : "Have you personally undergone any genetic or genomic testing?"}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex gap-3">
