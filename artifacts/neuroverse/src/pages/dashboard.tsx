@@ -1,5 +1,5 @@
 import { AppLayout } from "@/components/layout/AppLayout";
-import { useGetDashboardSummary, useListAssessments, getGetDashboardSummaryQueryKey } from "@workspace/api-client-react";
+import { useListAssessments } from "@workspace/api-client-react";
 import { useCreateAssessment } from "@workspace/api-client-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -9,18 +9,31 @@ import { Plus, Brain, Activity, Clock, TrendingUp, CheckCircle2 } from "lucide-r
 import { format } from "date-fns";
 import { useEdition } from "@/contexts/edition";
 
+const riskScore = (level: string | null | undefined) =>
+  level === "low" ? 1 : level === "moderate" ? 2 : level === "high" ? 3 : null;
+
 export default function DashboardPage() {
   const [, setLocation] = useLocation();
   const { edition } = useEdition();
   const isPediatric = edition === "pediatrics";
 
-  const { data: summary, isLoading: loadingSummary } = useGetDashboardSummary({
-    query: { queryKey: getGetDashboardSummaryQueryKey() }
-  });
   const { data: allAssessments, isLoading: loadingAssessments } = useListAssessments();
   const createAssessment = useCreateAssessment();
 
-  const assessments = allAssessments?.filter(a => a.edition === edition);
+  const assessments = allAssessments?.filter(a => a.edition === edition) ?? [];
+
+  const completedAssessments = assessments.filter(a => a.status === "completed");
+  const latestRiskLevel = completedAssessments[0]?.riskLevel ?? null;
+
+  const riskTrend = (() => {
+    if (completedAssessments.length < 2) return null;
+    const latest = riskScore(completedAssessments[0].riskLevel);
+    const prev = riskScore(completedAssessments[1].riskLevel);
+    if (latest === null || prev === null) return null;
+    if (latest < prev) return "improving";
+    if (latest > prev) return "worsening";
+    return "stable";
+  })();
 
   const handleCreateAssessment = () => {
     createAssessment.mutate({ data: { edition } }, {
@@ -42,20 +55,20 @@ export default function DashboardPage() {
   const statCards = [
     {
       label: "Total Assessments",
-      value: summary?.totalAssessments ?? 0,
-      sub: `${summary?.completedAssessments ?? 0} completed`,
+      value: loadingAssessments ? "—" : assessments.length,
+      sub: `${completedAssessments.length} completed`,
       icon: Activity,
       gradient: "from-teal to-teal/60",
     },
     {
       label: "Latest Risk Level",
-      value: summary?.latestRiskLevel ? (
+      value: latestRiskLevel ? (
         <span className={
-          summary.latestRiskLevel === "low" ? "text-emerald-600" :
-          summary.latestRiskLevel === "moderate" ? "text-amber-600" :
+          latestRiskLevel === "low" ? "text-emerald-600" :
+          latestRiskLevel === "moderate" ? "text-amber-600" :
           "text-red-600"
         }>
-          {summary.latestRiskLevel.charAt(0).toUpperCase() + summary.latestRiskLevel.slice(1)}
+          {latestRiskLevel.charAt(0).toUpperCase() + latestRiskLevel.slice(1)}
         </span>
       ) : "—",
       sub: "Most recent completed",
@@ -64,8 +77,8 @@ export default function DashboardPage() {
     },
     {
       label: "Risk Trend",
-      value: summary?.riskTrend ? summary.riskTrend.replace("_", " ") : "—",
-      sub: "Across all assessments",
+      value: riskTrend ?? "—",
+      sub: "Across assessments",
       icon: TrendingUp,
       gradient: "from-teal/80 to-pink/80",
     },
@@ -106,7 +119,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Stat Cards */}
-        {loadingSummary ? (
+        {loadingAssessments ? (
           <div className="grid gap-6 md:grid-cols-3">
             {[1, 2, 3].map(i => <Skeleton key={i} className="h-32 rounded-2xl" />)}
           </div>
