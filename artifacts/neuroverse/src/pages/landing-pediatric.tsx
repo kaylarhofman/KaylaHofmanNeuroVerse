@@ -193,7 +193,7 @@ const pediatricSteps = [
   {
     num: "03", color: "teal" as const, icon: Gamepad2,
     title: "Complete Gamified Challenges",
-    desc: "Children work through five fun, age-appropriate challenges — from bubble-pop reaction games to story-based voice prompts.",
+    desc: "Children work through six fun, age-appropriate challenges — from bubble-pop reaction games to story-based voice prompts.",
   },
   {
     num: "04", color: "pink" as const, icon: Share2,
@@ -244,39 +244,44 @@ const pediatricAssessments = [
     title: "Story Voice Challenge",
     desc: "Children listen to a short age-appropriate story prompt and respond aloud. Our AI analyzes speech clarity, language structure, and vocal development markers.",
     badge: "🎙️ Story-based",
+    detects: ["ASD", "Developmental Delay", "Cerebral Palsy"],
   },
   {
     icon: Footprints, tag: "Challenge 2", color: "pink" as const,
     title: "Movement Adventure",
     desc: "Fun movement challenges calibrated by age group evaluate balance, coordination, and fine motor control — key indicators of neuromotor development.",
     badge: "🏃 Gamified",
+    detects: ["Cerebral Palsy", "DMD", "Developmental Delay"],
   },
   {
     icon: Target, tag: "Challenge 3", color: "teal" as const,
     title: "Bubble Pop Reaction",
     desc: "Pop colorful bubbles as fast as possible! This engaging game measures cognitive processing speed and neural response timing against age-matched benchmarks.",
     badge: "🫧 Game",
+    detects: ["ADHD", "Concussion", "Epilepsy"],
   },
   {
     icon: Brain, tag: "Challenge 4", color: "pink" as const,
     title: "Memory Quest Game",
     desc: "Follow a sequence of colors, sounds, or symbols — then repeat it! An adventure-themed challenge that measures short-term memory and pattern recognition.",
     badge: "🧩 Adventure",
+    detects: ["Concussion", "Epilepsy", "ADHD"],
   },
   {
     icon: Users, tag: "Challenge 5", color: "teal" as const,
     title: "Parent Health History",
     desc: "A guardian-completed questionnaire covering developmental milestones, medical history, family risk factors, and behavioral observations over time.",
     badge: "👪 Guardian",
+    detects: ["All 7 conditions"],
+  },
+  {
+    icon: BookOpen, tag: "Challenge 6", color: "pink" as const,
+    title: "Teacher & Parent Input Module",
+    desc: "Invite teachers and caregivers to contribute behavioral observations, attention patterns, and classroom performance data — adding crucial context to the assessment.",
+    badge: "🏫 Collaborative",
+    detects: ["ADHD", "ASD", "Developmental Delay"],
   },
 ];
-
-const parentTeacherFeature = {
-  icon: BookOpen, tag: "Optional", color: "pink" as const,
-  title: "Teacher & Parent Input Module",
-  desc: "Invite teachers and caregivers to contribute behavioral observations, attention patterns, and classroom performance data — adding crucial context to the assessment.",
-  badge: "🏫 Collaborative",
-};
 
 export function PediatricAssessmentsSection() {
   return (
@@ -284,7 +289,7 @@ export function PediatricAssessmentsSection() {
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 bg-teal/10 text-teal px-4 py-1.5 rounded-full text-sm font-medium mb-4">
-            Five Challenges + Parent Module
+            Six Challenges
           </div>
           <h2 className="font-playfair text-4xl md:text-5xl font-bold text-gray-900 mb-4">
             Assessments Kids <span className="text-pink">Actually Enjoy</span>
@@ -295,10 +300,10 @@ export function PediatricAssessmentsSection() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          {pediatricAssessments.map(({ icon: Icon, title, desc, color, tag, badge }) => {
+          {pediatricAssessments.map(({ icon: Icon, title, desc, color, tag, badge, detects }) => {
             const isTeal = color === "teal";
             return (
-              <div key={title} className={`bg-white rounded-2xl p-6 border shadow-sm hover:shadow-md transition-all group ${
+              <div key={title} className={`bg-white rounded-2xl p-6 border shadow-sm hover:shadow-md transition-all group flex flex-col ${
                 isTeal ? "border-teal/15 hover:border-teal/30" : "border-pink/15 hover:border-pink/30"
               }`}>
                 <div className="flex items-start justify-between mb-3">
@@ -313,23 +318,20 @@ export function PediatricAssessmentsSection() {
                 </div>
                 <span className="text-xs text-gray-400 mb-2 block">{badge}</span>
                 <h3 className="font-semibold text-gray-900 text-lg mb-2">{title}</h3>
-                <p className="text-gray-600 text-sm leading-relaxed">{desc}</p>
+                <p className="text-gray-600 text-sm leading-relaxed mb-4">{desc}</p>
+                <div className="mt-auto pt-3 border-t border-gray-100">
+                  <p className="text-[11px] text-gray-400 font-medium uppercase tracking-wide mb-1.5">Detects signals for</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {detects.map(d => (
+                      <span key={d} className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
+                        isTeal ? "bg-teal/8 text-teal" : "bg-pink/8 text-pink"
+                      }`}>{d}</span>
+                    ))}
+                  </div>
+                </div>
               </div>
             );
           })}
-
-          {/* Teacher/Parent module card */}
-          <div className="bg-white rounded-2xl p-6 border border-pink/20 shadow-sm hover:shadow-md transition-all group hover:border-pink/40">
-            <div className="flex items-start justify-between mb-3">
-              <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-pink/10 group-hover:bg-pink/20 text-pink transition-all">
-                <BookOpen className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-pink/10 text-pink">Optional</span>
-            </div>
-            <span className="text-xs text-gray-400 mb-2 block">🏫 Collaborative</span>
-            <h3 className="font-semibold text-gray-900 text-lg mb-2">{parentTeacherFeature.title}</h3>
-            <p className="text-gray-600 text-sm leading-relaxed">{parentTeacherFeature.desc}</p>
-          </div>
 
           {/* Complete all card */}
           <div className="bg-gradient-to-br from-teal to-teal/70 rounded-2xl p-6 text-white flex flex-col justify-between">
@@ -337,9 +339,9 @@ export function PediatricAssessmentsSection() {
               <div className="w-12 h-12 bg-white/20 flex items-center justify-center rounded-xl mb-5">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
-              <h3 className="font-semibold text-xl mb-2">Complete All Five</h3>
+              <h3 className="font-semibold text-xl mb-2">Complete All Six</h3>
               <p className="text-white/80 text-sm leading-relaxed">
-                Complete all challenges to receive a full age-matched neurological development report, shareable with your child's physician.
+                Complete all six challenges to receive a full age-matched neurological development report, shareable with your child's physician.
               </p>
             </div>
             <Link href="/sign-up" className="mt-6 bg-white text-teal px-6 py-3 rounded-full font-semibold text-sm text-center hover:bg-white/90 transition-all">
@@ -361,7 +363,7 @@ export function PediatricAssessmentsSection() {
             { icon: TrendingUp, color: "pink" as const, title: "Developmental Trajectory", desc: "Track growth patterns session over session. Automatically flags plateaus, delays, or sudden regressions for clinician review." },
             { icon: Users, color: "teal" as const, title: "Parent Symptom Dashboard", desc: "A dedicated guardian portal for logging behavioral changes, symptom tracking, and developmental milestone observations over time." },
             { icon: Star, color: "pink" as const, title: "Gamified for Engagement", desc: "Child-friendly interfaces, reward animations, and age-appropriate language keep children engaged through the full assessment." },
-            { icon: FlaskConical, color: "teal" as const, title: "CHOC-Aligned Conditions", desc: "Assessment protocols calibrated for 7 pediatric neurological conditions in alignment with Children's Hospital of Orange County standards." },
+            { icon: FlaskConical, color: "teal" as const, title: "Clinically-Validated Conditions", desc: "Assessment protocols calibrated for 7 pediatric neurological conditions in alignment with published pediatric neurology clinical standards." },
             { icon: Shield, color: "pink" as const, title: "Secure & HIPAA-Aware", desc: "Your child's data is handled with the highest standards of pediatric health privacy and security." },
           ].map(({ icon: Icon, title, desc, color }) => {
             const isTeal = color === "teal";
@@ -397,7 +399,7 @@ export function PediatricConditionsSection() {
       <div className="max-w-6xl mx-auto px-6">
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 bg-pink/10 text-pink px-4 py-1.5 rounded-full text-sm font-medium mb-4">
-            CHOC-Aligned
+            7 Conditions
           </div>
           <h2 className="font-playfair text-4xl font-bold text-gray-900 mb-4">
             Built for <span className="text-teal">7 Pediatric Conditions</span>
@@ -442,8 +444,8 @@ export function PediatricConditionsSection() {
               <div className="grid grid-cols-2 gap-4 mt-4">
                 <div className="bg-white rounded-xl p-4 shadow-sm border border-teal/10">
                   <Heart className="text-teal mb-2" size={20} />
-                  <p className="text-xs font-semibold text-gray-800">CHOC Partnership Focus</p>
-                  <p className="text-xs text-gray-500 mt-1">Pediatric care alignment</p>
+                  <p className="text-xs font-semibold text-gray-800">Pediatric Care Focus</p>
+                  <p className="text-xs text-gray-500 mt-1">Clinical care alignment</p>
                 </div>
                 <div className="bg-white rounded-xl p-4 shadow-sm border border-pink/10">
                   <Sparkles className="text-pink mb-2" size={20} />
@@ -469,7 +471,7 @@ export function PediatricConditionsSection() {
                 NeuroVerse Junior was designed from the ground up for pediatric neurological monitoring — comparing children to age-matched peers, not adult norms, and flagging developmental patterns that matter for kids.
               </p>
               <p>
-                With a focus on CHOC-aligned conditions and a commitment to making assessment engaging for children, NeuroVerse Junior aims to give clinicians, guardians, and educators a shared window into each child's neurological journey.
+                With a focus on clinically-validated pediatric conditions and a commitment to making assessment engaging for children, NeuroVerse Junior aims to give clinicians, guardians, and educators a shared window into each child's neurological journey.
               </p>
             </div>
           </div>
